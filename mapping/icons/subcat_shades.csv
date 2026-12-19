@@ -1,0 +1,31 @@
+category,subcategory,color_hex
+Human Health,Allergic and Irritation Outcomes,#e66666
+Human Health,Cardiovascular Health,#e24d4d
+Human Health,Infectious Disease and Bioaerosols,#de3333
+Human Health,Maternal and Developmental Health,#d22222
+Human Health,Mortality and Injury,#b91e1e
+Human Health,Other Health,#a01a1a
+Human Health,Respiratory Health,#871616
+Human Health,Toxic and Environmental Exposures,#6e1212
+Animal Health,Companion Animal Health,#ffa84d
+Animal Health,Livestock Health,#e67600
+Animal Health,Wildlife Health,#804200
+Ecosystem Health,Aquatic Ecosystems,#6ddf92
+Ecosystem Health,Marine Ecosystems,#29bc5a
+Ecosystem Health,Terrestrial Ecosystems,#176832
+Agriculture and Food Systems,Agricultural Worker Health,#fab651
+Agriculture and Food Systems,Crop Production,#f89a0f
+Agriculture and Food Systems,Food Safety,#be7405
+Agriculture and Food Systems,Plant Disease,#7c4b03
+Infrastructure and Energy,Buildings and Infrastructure,#a188c4
+Infrastructure and Energy,Energy Systems,#6d4c99
+Infrastructure and Energy,Tourism and Heritage Infrastructure,#3c2a55
+Socioeconomic Impacts,Community and Well-Being,#ee5dd9
+Socioeconomic Impacts,Economic Costs,#ea2fce
+Socioeconomic Impacts,Education,#d015b5
+Socioeconomic Impacts,Environmental Justice,#a2118d
+Socioeconomic Impacts,Public Services,#740c64
+Transportation and Safety,Aviation,#6dbdde
+Transportation and Safety,Marine Transportation,#36a4d2
+Transportation and Safety,Rail Transportation,#247ba0
+Transportation and Safety,Road Transportation,#175068

@@ -1,0 +1,113 @@
+// Journal version of the PRISMA-style flow (built 2026-10-29 from prisma_flow_draft.dot).
+// One column per source; each exclusion box gives the count and reason removed at that step.
+// Render: dot -Tpng -Gdpi=300 visualizations/prisma_flow_journal.dot -o visualizations/prisma_flow_journal_300dpi.png
+//         dot -Tpdf visualizations/prisma_flow_journal.dot -o visualizations/prisma_flow_journal.pdf
+digraph P {
+  rankdir=TB; newrank=true; nodesep=0.12; ranksep=0.32; splines=ortho;
+  node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#5B6770", fontname="Helvetica", fontsize=9, width=1.55, height=0.5, margin="0.08,0.05"];
+  edge [color="#5B6770", arrowsize=0.55];
+
+  // ---- stage labels (left column) ----
+  node [shape=box, style="filled", fillcolor="#5B6770", color="#5B6770", fontcolor="white", fontname="Helvetica-Bold", fontsize=9, width=1.1];
+  L1 [label="Identification"];
+  L2 [label="Duplicates and\nscope"];
+  L3 [label="Screening:\nmetadata"];
+  L4 [label="Screening:\nautomated\nrelevance"];
+  L5 [label="Eligibility:\nmanual review"];
+  L6 [label="Classification\n(LLM pass)"];
+  L7 [label="Included"];
+  L1->L2->L3->L4->L5->L6->L7 [style=invis];
+
+  // ---- main boxes ----
+  node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#5B6770", fontcolor="black", fontname="Helvetica", fontsize=9, width=1.55];
+S1 [group=S, label="Scopus\n36 searches\n8,161 records"];
+S2 [group=S, label="5,786 records\n3,378 unique DOIs"];
+S3 [group=S, label="2,879 DOIs"];
+S4 [group=S, label="2,756 DOIs"];
+S5 [group=S, label="1,000 papers"];
+S6 [group=S, label="999 papers\n1,310 entries"];
+
+R1 [group=R, label="ReliefWeb*\n263 reports"];
+R4 [group=R, label="43 reports\n(45 records)"];
+R6 [group=R, label="40 reports\n65 entries"];
+
+G1 [group=G, label="GDELT DOC 2.0 API\n18,464 articles"];
+G3 [group=G, label="3,455 articles"];
+G4 [group=G, label="552 articles"];
+G5 [group=G, label="219 articles"];
+G6 [group=G, label="214 articles\n216 entries"];
+
+Y1 [group=Y, label="YouTube\n9 batches\n29,975 results"];
+Y2 [group=Y, label="12,784 unique videos"];
+Y3 [group=Y, label="12,580 unique titles"];
+Y4 [group=Y, label="553 videos"];
+Y5 [group=Y, label="539 videos checked"];
+Y6 [group=Y, label="129 videos\n151 entries"];
+
+T1 [group=T, label="TikTok\n3 pulls\n185 results"];
+T2 [group=T, label="133 unique videos"];
+T4 [group=T, label="108 videos"];
+T6 [group=T, label="38 videos\n50 entries"];
+
+  // ---- exclusion boxes ----
+  node [shape=box, style="filled", fillcolor="#FFFFFF", color="#9AA5AE", fontsize=8, width=1.7];
+  SX2 [label="Excluded: 4,783\l• out of scope by design\l  (weather/climate,\l  cryosphere): 2,375\l• duplicates across\l  searches: 2,408\l"];
+  SX3 [label="Excluded: 499\l• not an article, review\l  or letter\l"];
+  SX4 [label="Excluded: 123\l• not terrestrial dust\l  (astronomy terms): 33\l• low impact-keyword\l  score: 90\l"];
+  SX5 [label="Excluded: 1,756\l• no explicit dust-\l  attributable impact, or\l  not about SDS\l  (e.g. Martian dust)\l"];
+  SX6 [label="Excluded: 1\l• legacy label, removed\l  at label cleanup\l"];
+
+  RX4 [label="Excluded: 220\l• not focused on SDS, or\l  no dust-related impact\l"];
+  RX6 [label="Excluded: 3\l• removed at LLM pass\l  and review\l"];
+
+  GX3 [label="Excluded: 15,009\l• not focused on dust:\l  no SDS term in title\l"];
+  GX4 [label="Excluded: 2,903\l• not about dust: false-\l  positive terms, e.g.\l  Sandstorm Gold: 454\l• no dust-related impact:\l  classifier \"other\" or\l  confidence < 0.5: 2,449\l"];
+  GX5 [label="Excluded: 333\l• no dust-related impact,\l  not about SDS, or\l  duplicate URL\l"];
+  GX6 [label="Excluded: 5\l• removed at LLM pass\l"];
+
+  YX2 [label="Excluded: 17,191\l• duplicate results\l"];
+  YX3 [label="Excluded: 204\l• duplicate titles\l"];
+  YX4 [label="Excluded: 12,027\l• no dust-related impact:\l  title keyword score < 2\l  or no causal link\l"];
+  YX5 [label="Excluded: 14\l• not checked\l"];
+  YX6 [label="Excluded: 410\l• no dust-related impact,\l  or not about SDS\l"];
+
+  TX2 [label="Excluded: 52\l• duplicate results\l"];
+  TX4 [label="Excluded: 25\l• no dust-related impact\l  (no impact keywords)\l"];
+  TX6 [label="Excluded: 70\l• no dust-related impact,\l  or not about SDS\l"];
+
+  // ---- merge and final ----
+  node [shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#5B6770", fontsize=9, width=2.6];
+  M [group=M, label="Merged: 1,792 entries"];
+  F [group=M, label="Final database: 1,637 entries\n1,405 source documents\n78 countries and territories + 5 regions\nScopus 1,167 · GDELT 211 · YouTube 151 · ReliefWeb 65 · TikTok 43", fillcolor="#E3F1E8", color="#2E7D4F"];
+  node [shape=box, style="filled", fillcolor="#FFFFFF", color="#9AA5AE", fontsize=8, width=1.7];
+  DX [label="Excluded: 155\l• exact duplicate entries\l  (Scopus 143, TikTok 7,\l  GDELT 5)\l"];
+  N [shape=plaintext, style="", fontsize=7.5, width=0, label="* ReliefWeb: query reconstructed 2026-10-29 (\"dust storm\" OR sandstorm OR \"sand storm\"; reports posted on or before 15 July 2026); the original query string was not recorded.\lEntries: one record per source document × subcategory × location. 45 ReliefWeb records come from 43 reports (two split into two records each).\l"];
+
+  // ---- flow ----
+  S1->S2->S3->S4->S5->S6->M;
+  R1->R4->R6->M;
+  G1->G3->G4->G5->G6->M;
+  Y1->Y2->Y3->Y4->Y5->Y6->M;
+  T1->T2->T4->T6->M;
+  M->F;
+
+  // ---- exclusions (horizontal) ----
+  edge [color="#9AA5AE"];
+  S2->SX2; S3->SX3; S4->SX4; S5->SX5; S6->SX6;
+  R4->RX4; R6->RX6;
+  G3->GX3; G4->GX4; G5->GX5; G6->GX6;
+  Y2->YX2; Y3->YX3; Y4->YX4; Y5->YX5; Y6->YX6;
+  T2->TX2; T4->TX4; T6->TX6;
+  M->DX;
+
+  // ---- rows and left-to-right order (stage label, then Scopus | ReliefWeb | GDELT | YouTube | TikTok) ----
+  edge [style=invis];
+  {rank=same; L1; S1; R1; G1; Y1; T1;}  L1->S1->R1->G1->Y1->T1;
+  {rank=same; L2; S2; SX2; Y2; YX2; T2; TX2;}  L2->S2->SX2->Y2->YX2->T2->TX2;
+  {rank=same; L3; S3; SX3; G3; GX3; Y3; YX3;}  L3->S3->SX3->G3->GX3->Y3->YX3;
+  {rank=same; L4; S4; SX4; R4; RX4; G4; GX4; Y4; YX4; T4; TX4;}  L4->S4->SX4->R4->RX4->G4->GX4->Y4->YX4->T4->TX4;
+  {rank=same; L5; S5; SX5; G5; GX5; Y5; YX5;}  L5->S5->SX5->G5->GX5->Y5->YX5;
+  {rank=same; L6; S6; SX6; R6; RX6; G6; GX6; Y6; YX6; T6; TX6;}  L6->S6->SX6->R6->RX6->G6->GX6->Y6->YX6->T6->TX6;
+  {rank=same; L7; M; DX;}  L7->M->DX;
+  F->N;
+}

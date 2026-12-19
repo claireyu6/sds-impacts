@@ -1,0 +1,22 @@
+# secrets
+.env
+*.key
+# data: released separately on Zenodo, never in this repository
+raw/
+database/
+scopus_lit_search/
+news_searches/
+social_media/
+gov_searches/
+keyword_tables/
+manuscript/
+# generated
+scripts/_cache/
+__pycache__/
+*.pyc
+visualizations/*.png
+visualizations/*.pdf
+visualizations/*.svg
+mapping/*.png
+mapping/*.pdf
+.DS_Store

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below, and cite the paper and the data deposit."
+title: "Code for a global multi-source database of sand and dust storm impacts"
+version: 1.0.0
+date-released: 2026-12-19   # update to the day you publish the GitHub release
+license: MIT
+authors:
+  - family-names: Yu
+    given-names: Claire
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+  - family-names: Tong
+    given-names: Daniel
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+keywords:
+  - sand and dust storms
+  - hazard impacts
+  - impact database
+  - GeoHealth

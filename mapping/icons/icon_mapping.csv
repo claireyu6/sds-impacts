@@ -1,0 +1,31 @@
+category,subcategory,color_hex,lucide_icon,filename_slug
+Human Health,Allergic and Irritation Outcomes,#D62828,eye,human_health__allergic_and_irritation_outcomes
+Human Health,Cardiovascular Health,#D62828,heart-pulse,human_health__cardiovascular_health
+Human Health,Infectious Disease and Bioaerosols,#D62828,biohazard,human_health__infectious_disease_and_bioaerosols
+Human Health,Maternal and Developmental Health,#D62828,baby,human_health__maternal_and_developmental_health
+Human Health,Mortality and Injury,#D62828,cross,human_health__mortality_and_injury
+Human Health,Other Health,#D62828,stethoscope,human_health__other_health
+Human Health,Respiratory Health,#D62828,wind,human_health__respiratory_health
+Human Health,Toxic and Environmental Exposures,#D62828,skull,human_health__toxic_and_environmental_exposures
+Animal Health,Companion Animal Health,#F77F00,paw-print,animal_health__companion_animal_health
+Animal Health,Livestock Health,#F77F00,beef,animal_health__livestock_health
+Animal Health,Wildlife Health,#F77F00,bird,animal_health__wildlife_health
+Ecosystem Health,Aquatic Ecosystems,#27a04f,fish,ecosystem_health__aquatic_ecosystems
+Ecosystem Health,Marine Ecosystems,#27a04f,waves,ecosystem_health__marine_ecosystems
+Ecosystem Health,Terrestrial Ecosystems,#27a04f,trees,ecosystem_health__terrestrial_ecosystems
+Agriculture and Food Systems,Agricultural Worker Health,#f39a16,tractor,agriculture_and_food_systems__agricultural_worker_health
+Agriculture and Food Systems,Crop Production,#f39a16,wheat,agriculture_and_food_systems__crop_production
+Agriculture and Food Systems,Food Safety,#f39a16,shield-check,agriculture_and_food_systems__food_safety
+Agriculture and Food Systems,Plant Disease,#f39a16,leaf,agriculture_and_food_systems__plant_disease
+Infrastructure and Energy,Buildings and Infrastructure,#6A4C93,building-2,infrastructure_and_energy__buildings_and_infrastructure
+Infrastructure and Energy,Energy Systems,#6A4C93,zap,infrastructure_and_energy__energy_systems
+Infrastructure and Energy,Tourism and Heritage Infrastructure,#6A4C93,landmark,infrastructure_and_energy__tourism_and_heritage_infrastructure
+Socioeconomic Impacts,Community and Well-Being,#B5179E,users,socioeconomic_impacts__community_and_well_being
+Socioeconomic Impacts,Economic Costs,#B5179E,dollar-sign,socioeconomic_impacts__economic_costs
+Socioeconomic Impacts,Education,#B5179E,graduation-cap,socioeconomic_impacts__education
+Socioeconomic Impacts,Environmental Justice,#B5179E,scale,socioeconomic_impacts__environmental_justice
+Socioeconomic Impacts,Public Services,#B5179E,bell,socioeconomic_impacts__public_services
+Transportation and Safety,Aviation,#1b556d,plane,transportation_and_safety__aviation
+Transportation and Safety,Marine Transportation,#1b556d,ship,transportation_and_safety__marine_transportation
+Transportation and Safety,Rail Transportation,#1b556d,train,transportation_and_safety__rail_transportation
+Transportation and Safety,Road Transportation,#1b556d,car-front,transportation_and_safety__road_transportation
