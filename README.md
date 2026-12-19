@@ -4,7 +4,7 @@ Scripts that collected, screened and geolocated the records, built the database 
 
 > Yu, C. M., & Tong, D. (in prep.). *Sand and dust storm impacts on society: multi-source mapping with integrated peer-review literature, news, and social media across 86 countries.*
 
-- **Code (this repository):** archived on Zenodo, DOI [code DOI, added after the first release]
+- **Code (this repository):** archived on Zenodo, DOI 10.5281/zenodo.25430099
 - **Data (database CSV and GeoJSON, taxonomy, codebook):** Zenodo, DOI [data DOI]
 
 The data are not in this repository. Download the data deposit and place its files as shown under *Inputs* before running anything.
