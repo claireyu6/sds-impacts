@@ -1,10 +1,12 @@
 # Code for a global multi-source database of sand and dust storm (SDS) impacts
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25430099.svg)](https://doi.org/10.5281/zenodo.25430099)
+
 Scripts that collected, screened and geolocated the records, built the database checks, and produced every number, table and figure in:
 
 > Yu, C. M., & Tong, D. (in prep.). *Sand and dust storm impacts on society: multi-source mapping with integrated peer-review literature, news, and social media across 86 countries.*
 
-- **Code (this repository):** archived on Zenodo, DOI 10.5281/zenodo.25430099
+- **Code (this repository):** archived on Zenodo, DOI [10.5281/zenodo.25430099](https://doi.org/10.5281/zenodo.25430099) (v1.0.0); all versions: [10.5281/zenodo.25430098](https://doi.org/10.5281/zenodo.25430098)
 - **Data (database CSV and GeoJSON, taxonomy, codebook):** Zenodo, DOI [data DOI]
 
 The data are not in this repository. Download the data deposit and place its files as shown under *Inputs* before running anything.
