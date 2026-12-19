@@ -2,7 +2,7 @@
 
 Scripts that collected, screened and geolocated the records, built the database checks, and produced every number, table and figure in:
 
-> Yu, C., & Tong, D. (in prep.). *Integrating peer-reviewed literature, news media, and social media observations to map global impacts of sand and dust storms on society and environment.* Submitted to GeoHealth.
+> Yu, C., & Tong, D. (in prep.). *Sand and dust storm impacts on society: multi-source mapping with integrated peer-review literature, news, and social media across 86 countries.*
 
 - **Code (this repository):** archived on Zenodo, DOI [code DOI, added after the first release]
 - **Data (database CSV and GeoJSON, taxonomy, codebook):** Zenodo, DOI [data DOI]
@@ -83,6 +83,6 @@ python -m spacy download en_core_web_sm
 
 Collection scripts that call paid or keyed services read their keys from environment variables or from a `.env` file next to `scripts/`. Copy `.env.example` to `.env` and fill it in. `.env` is listed in `.gitignore` and must never be committed.
 
-## Licence
+## License
 
-Code: MIT (see `LICENSE`). The data deposit has its own licence.
+Code: MIT (see `LICENSE`). The data deposit has its own license.
