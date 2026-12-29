@@ -114,13 +114,20 @@ From other providers, under their own terms, and not redistributed here:
 
 The GEMM parameters (Burnett et al., 2018, https://doi.org/10.1073/pnas.1803222115, SI Table S2) are included as `scripts/gemm_parameters.csv`.
 
-Downloaded automatically on first run and not redistributed here: Natural Earth 1:110m countries, and the NASA Earth Observatory NDVI composite (see the header of `build_vegetation_basemap.py` for the source and credit).
+Not redistributed here: Natural Earth 1:110m countries (download it once, see Setup), and the NASA Earth Observatory NDVI composite, downloaded on first run (see the header of `build_vegetation_basemap.py` for the source and credit).
 
 ## Setup
 
 ```bash
 pip install -r requirements.txt
 python -m spacy download en_core_web_sm
+```
+
+Several scripts, including `dust_burden_gbd.py`, `gap_statistics.py` and `map_country_iso3.py`, need the Natural Earth country map at `scripts/_cache/world.geojson` and stop with a "file not found" error without it. Download it once, from the top folder of this repository:
+
+```bash
+mkdir -p scripts/_cache
+curl -L -o scripts/_cache/world.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
 ```
 
 Collection scripts that call paid or keyed services read their keys from environment variables or from a `.env` file next to `scripts/`. Copy `.env.example` to `.env` and fill it in. `.env` is listed in `.gitignore` and must never be committed.
