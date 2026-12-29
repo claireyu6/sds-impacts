@@ -31,6 +31,7 @@ from regional_definitions import (REGIONS, EUROPE, EUROPE_FRAME, TARGET_ASPECT, 
 import build_fig1_regions_insets as f1
 
 plt.rcParams['font.family'] = 'Times New Roman'
+from panel_labels import label_axes
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = sys.argv[sys.argv.index('--layout') + 1] if '--layout' in sys.argv else 'split'
 ICON_IN = f1.ICON_IN
@@ -99,6 +100,10 @@ def panel_feats(name, subs, ext, merge):
     return out
 
 
+TOP = 0.5                     # space above the world map for its label (in)
+SCALE = W / (17 / 2.54)       # drawn 17 in wide, printed 17 cm wide
+
+
 def in_some_panel(f, exts):
     sub = COUNTRY_SUBREGION.get(f.get('true_country'))
     for name in ORDER:
@@ -114,8 +119,7 @@ def draw_panel(fig, img, x, y, pw, ph, letter, name, ext):
     xdeg = (ext[1] - ext[0]) / pw
     merge = min(8, max(1.5, round(ICON_IN * xdeg, 1)))    # about one icon width, in degrees
     n = draw_icons(ax, panel_feats(name, ALL[name][2], ext, merge), ext[:2], ext[2:], pw, ph, merge, clamp=True)
-    ax.text(0, 1.02, letter, transform=ax.transAxes, ha='left', va='bottom', fontsize=21, fontweight='bold', family='Arial')
-    ax.text(0.075 if pw < 4.5 else 0.055, 1.02, TITLES.get(name, name), transform=ax.transAxes, ha='left', va='bottom', fontsize=16)
+    label_axes(ax, letter, TITLES.get(name, name), dy=3.5, scale=SCALE)
     return n
 
 
@@ -128,12 +132,12 @@ def world(fig, img, y, exts, mw, mh, label=True):
     n = draw_icons(ax, merge_same_unit(aggregate('subcategory'), radius_deg=8), MAIN_XLIM, MAIN_YLIM, mw, mh, 5,
                    clamp=False, numbered=lambda f: not in_some_panel(f, exts))
     if label:
-        ax.text(-0.004, 1.0, 'a', transform=ax.transAxes, ha='right', va='top', fontsize=21, fontweight='bold', family='Arial')
+        label_axes(ax, 'a', dy=3.5, scale=SCALE)
     return n
 
 
 NOTE = ('Numbers: entries in that subcategory at that location; icons without a number are single entries. '
-        'Panels b–i show each region\'s own points at a larger scale and carry their numbers; in a, numbers are '
+        'Panels (b–i) show each region\'s own points at a larger scale and carry their numbers; in (a), numbers are '
         'given only for points that appear in no panel.')
 
 
@@ -158,10 +162,10 @@ def main():
     if LAYOUT == 'one':
         cols, gap, tgap = 4, 0.25, 0.45
         pw = (mw - (cols - 1) * gap) / cols; ph = pw / TARGET_ASPECT
-        H = 0.25 + mh + 2 * (tgap + ph) + 0.35 + note_h + kh + 0.15
+        H = TOP + mh + 2 * (tgap + ph) + 0.35 + note_h + kh + 0.15
         FIG_H[0] = H
         fig = plt.figure(figsize=(W, H), dpi=300)
-        y_main = H - 0.25 - mh
+        y_main = H - TOP - mh
         n_main = world(fig, img, y_main, exts, mw, mh)
         for i, name in enumerate(ORDER):
             r, c = divmod(i, cols)
@@ -174,10 +178,10 @@ def main():
               f'world {n_main}; ' + ', '.join(f'{k} {v}' for k, v in counts.items()))
     else:
         # page 1: world map + key + note
-        H = 0.25 + mh + 0.35 + note_h + kh + 0.15
+        H = TOP + mh + 0.35 + note_h + kh + 0.15
         FIG_H[0] = H
         fig = plt.figure(figsize=(W, H), dpi=300)
-        n_main = world(fig, img, H - 0.25 - mh, exts, mw, mh)
+        n_main = world(fig, img, H - TOP - mh, exts, mw, mh)
         f1.legend_big(fig.add_axes([0.2 / W, 0.15 / H, mw / W, kh / H]), mw)
         fig.text(0.2 / W, (0.15 + kh + note_h - 0.1) / H, '\n'.join(textwrap.wrap(NOTE, 150)), fontsize=17, color='#333333', va='top')
         if LAYOUT == 'split':

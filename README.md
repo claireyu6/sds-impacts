@@ -70,13 +70,12 @@ and again with `--exposure-col dustdeaths_orellano`, and with `--exposure manusc
 | --- | --- |
 | Fig. 1 | `build_fig2_prisma_17cm.py` |
 | Fig. 2 | `build_taxonomy_treemap.py --print17`, then `build_direction_pies.py` |
-| Fig. 3 | `build_source_comparison_figures.py`, then `build_fig4_panels.py` |
+| Fig. 3 | `build_fig4_panels.py` |
 | Fig. 4 | `build_burden_records_map.py` and `build_fig5b_interim.py --camro --print17 --panel`, then `build_fig4_combined.py` |
 | Fig. 5 | `build_fig6_17cm.py` |
 | Fig. 6 | `build_vegetation_basemap.py`, `make_all_icons.py`, `make_icons_white_fill.py`, then `build_fig6_all_regions.py --layout split` and `--layout split2` |
-| Figs. S1, S2, S5, S6 | `build_si_figs_17cm.py` |
+| Figs. S1, S2, S5, S6, S7 | `build_si_figs_17cm.py` |
 | Figs. S3, S4 | `build_seasonal_heatmap.py`, `build_figS3_event_matching.py` |
-| Fig. S7 | `build_spatial_source_figures.py` |
 | Fig. S8, Table S14a, b | `build_figS7_tableS13.py` |
 | Table 1 | `build_table1_sources.py --print17` |
 | Table 2, Tables S11, S12 | `build_country_tables_v3.py` (and `--print17`) |
@@ -91,7 +90,7 @@ and again with `--exposure-col dustdeaths_orellano`, and with `--exposure manusc
 
 Some script and output names keep earlier figure and table numbers.
 
-Charts use the soft palette: set `SDS_PALETTE=soft` (see `chart_palette.py`).
+Charts use the soft palette: set `SDS_PALETTE=soft` (see `chart_palette.py`). Panel labels share one style, set in `panel_labels.py`.
 
 ## Inputs
 

@@ -130,7 +130,8 @@ print(f'Saved fig_direction_pies: {len(CATEGORY_ORDER)} categories, {len(sub)} s
 # ---- Fig. 3 v4: treemap (a) above the direction pies (b); pies rendered at the treemap's pixel width ----
 import io
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+from panel_labels import label_image
 VIS = os.path.dirname(OUT)
 a = Image.open(os.path.join(VIS, f'fig3_taxonomy_treemap_17cm{PAL}_300dpi.png')).convert('RGB')  # drawn at print size (build_taxonomy_treemap.py --print17)
 buf = io.BytesIO(); fig.savefig(buf, format='png', dpi=a.width / fig.get_figwidth(), facecolor='white'); buf.seek(0)
@@ -141,12 +142,11 @@ out = Image.new('RGB', (a.width, a.height + gap + b.height), 'white')
 out.paste(a, (0, 0)); out.paste(b, (0, a.height + gap))
 draw = ImageDraw.Draw(out)
 fs = round(a.width * 0.022)  # ~10 pt at 17 cm
-font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', fs)
 out = out.crop((0, 0, out.width, out.height)); pad = Image.new('RGB', (out.width + fs, out.height), 'white'); pad.paste(out, (fs, 0)); out = pad
 draw = ImageDraw.Draw(out)
-draw.text((0, 0), 'a', fill='black', font=font); draw.text((0, a.height + gap - fs // 2), 'b', fill='black', font=font)
-stem3 = os.path.join(VIS, 'fig3_taxonomy_direction_v4' + PAL)
 dpi = round(a.width / (17 / 2.54))  # prints 17 cm wide
+label_image(draw, 6, 0, 'a', dpi); label_image(draw, 6, a.height + gap - fs // 2, 'b', dpi)
+stem3 = os.path.join(VIS, 'fig3_taxonomy_direction_v4' + PAL)
 out.save(stem3 + '_300dpi.png', dpi=(dpi, dpi))
 fp = plt.figure(figsize=(out.width / dpi, out.height / dpi), dpi=dpi); fp.figimage(np.asarray(out), resize=False)
 fp.savefig(stem3 + '.pdf', dpi=dpi); plt.close(fp)

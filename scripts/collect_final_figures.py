@@ -55,7 +55,7 @@ ITEMS = [
     ('supplement', 'Figure S2', 'FigS2_country_trends', [f'{V}/figSI_country_trends_17cm_300dpi.png', f'{V}/figSI_country_trends_17cm.pdf'], 'final (17 cm, text 7.5-9 pt)'),
     ('supplement', 'Figure S5', 'FigS5_regional_differences', [f'{V}/figSI_regional_differences_17cm_300dpi.png', f'{V}/figSI_regional_differences_17cm.pdf'], 'final (17 cm, text 7.5-9 pt)'),
     ('supplement', 'Figure S6', 'FigS6_geographic_coverage_by_source', [f'{V}/figSI_geographic_coverage_by_source_17cm_300dpi.png', f'{V}/figSI_geographic_coverage_by_source_17cm.pdf'], 'final (17 cm, text 7.5-9 pt)'),
-    ('supplement', 'Figure S7', 'FigS7_underrepresented_regions', [f'{V}/fig9_underrepresented_regions_300dpi.png'], 'final'),
+    ('supplement', 'Figure S7', 'FigS7_underrepresented_regions', [f'{V}/figSI_underrepresented_regions_17cm_300dpi.png', f'{V}/figSI_underrepresented_regions_17cm.pdf'], 'final (17 cm)'),
     ('supplement', 'Figure S8', 'FigS8_concentration_curves', [f'{V}/figS7_concentration_curves_300dpi.png', f'{V}/figS7_concentration_curves.pdf'], 'new 2026-12-28: MERRA-2 exposure'),
     ('supplement', 'Figure S3', 'FigS3_seasonal_heatmap', [f'{V}/seasonal_dust_heatmap_300dpi.png', f'{V}/seasonal_dust_heatmap.pdf'], 'new 2026-12-28'),
     ('supplement', 'Figure S4', 'FigS4_event_matching', [f'{V}/figS3_event_matching_300dpi.png', f'{V}/figS3_event_matching.pdf'], 'new 2026-12-28: daily MERRA-2 dust (build_figS3_event_matching.py)'),

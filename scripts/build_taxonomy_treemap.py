@@ -166,7 +166,7 @@ for cat, (cx, cy, cw, ch) in zip(cats, cat_rects):
             else:
                 small.append(f'{sub} ({n})')
 
-note = (f'n = {N:,} entries. Tile area is proportional to entries per subcategory; categories are grouped by colour. '
+note = (f'n = {N:,} entries. Tile area is proportional to entries per subcategory; categories are grouped by color. '
         + (f'Numbered tiles: ' + '; '.join(keyed) + '. ' if keyed else '')
         + (f'Tiles too small to label: ' + '; '.join(small) + '.' if small else ''))
 ax.text(0, H + 0.12 * G, '\n'.join(textwrap.wrap(note, 150 if PRINT17 else 230)), fontsize=8 * F if not PRINT17 else 5.8, color='#666666', ha='left', va='top')

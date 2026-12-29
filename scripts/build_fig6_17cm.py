@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 META_CSV = os.path.join(HERE, '..', 'database', 'sds_impacts_meta_deduped_v2.csv')
 OUTDIR = os.path.join(HERE, '..', 'visualizations')
 plt.rcParams['font.family'] = 'Times New Roman'
+from panel_labels import label_figure
 YEAR_LO, YEAR_HI = 1990, 2025   # 2026 is a partial year (see build_temporal_figures.py)
 
 CATEGORY_ORDER = ["Human Health", "Ecosystem Health", "Transportation and Safety", "Agriculture and Food Systems",
@@ -111,7 +112,7 @@ for k, (yr, txt) in enumerate(EVENTS, 1):
 handles, labels = ax.get_legend_handles_labels()
 fig.legend(handles, labels, loc='upper left', bbox_to_anchor=(LEFT / W, 1 - (ya + A_H + 0.24) / H), ncol=4, fontsize=FS_L,
            frameon=False, handlelength=1.1, handleheight=0.8, columnspacing=1.0, labelspacing=0.3, borderaxespad=0)
-fig.text(0.01, 1 - ya / H, 'a', fontsize=10, fontweight='bold', family='Arial', va='top')
+label_figure(fig, 0.006, 1 - ya / H, 'a')
 
 # ---------- b ----------
 bx = fig.add_axes(to_fig(LEFT, yb, AW, B_H))
@@ -134,9 +135,9 @@ for s in ('left', 'bottom'):
 h2, l2 = bx.get_legend_handles_labels()
 fig.legend(h2, l2, loc='upper left', bbox_to_anchor=(LEFT / W, 1 - (yb + B_H + 0.36) / H), ncol=4, fontsize=FS_L,
            frameon=False, handlelength=1.1, handleheight=0.8, columnspacing=1.2, borderaxespad=0)
-fig.text(0.01, 1 - yb / H, 'b', fontsize=10, fontweight='bold', family='Arial', va='top')
+label_figure(fig, 0.006, 1 - yb / H, 'b')
 fig.text(LEFT / W, 1 - ynote / H, f'n = {N:,} entries with a usable year, {YEAR_LO}–{YEAR_HI} (2026 is a partial year and is left out). '
-         'Numbers above the bars in b are entries per year. Literature = Scopus; Reports = ReliefWeb; News = GDELT; '
+         'Numbers above the bars in (b) are entries per year. Literature = Scopus; Reports = ReliefWeb; News = GDELT; '
          'Social media = YouTube + TikTok.', fontsize=FS_N, color='#444444', va='top', wrap=True)
 
 stem = os.path.join(OUTDIR, 'fig6_temporal_17cm' + PAL)

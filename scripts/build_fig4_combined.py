@@ -8,6 +8,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from pypdf import PdfReader, PdfWriter, Transformation, PageObject
+from panel_labels import label_figure
 
 V = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'visualizations')
 a, b = (PdfReader(os.path.join(V, f)).pages[0] for f in ('burden_records_map.pdf', 'fig5b_health_gap_camro_17cm_panel.pdf'))
@@ -19,8 +20,7 @@ page.merge_transformed_page(b, Transformation().translate(0, 0))
 page.merge_transformed_page(a, Transformation().translate(0, hb - CUT))
 plt.rcParams.update({'font.family': 'Times New Roman', 'pdf.fonttype': 42})
 f = plt.figure(figsize=(W / 72, H / 72)); f.patch.set_alpha(0)
-for s, y in (('(a)', H - 6), ('(b)', hb - 1)):
-    f.text(4 / W, y / H, s, fontsize=11, fontweight='bold', va='top')
+for s, y in (('a', H - 6), ('b', hb - 1)): label_figure(f, 4 / W, y / H, s)
 buf = io.BytesIO(); f.savefig(buf, format='pdf', transparent=True); buf.seek(0)
 page.merge_page(PdfReader(buf).pages[0])
 w = PdfWriter(); w.add_page(page); out = os.path.join(V, 'fig4_burden_records_combined')

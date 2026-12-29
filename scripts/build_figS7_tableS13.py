@@ -8,18 +8,19 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from panel_labels import label_axes
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); G = R + '/manuscript/analysis/gap/exposure_'
 rd = lambda p: pd.read_csv(p, keep_default_na=False)
 plt.rcParams.update({'font.family': 'Times New Roman', 'pdf.fonttype': 42, 'font.size': 8.5})
 c, gi = rd(G + 'person_dust/concentration_curve.csv'), rd(G + 'person_dust/gini.csv')
 fig, ax = plt.subplots(1, 2, figsize=(6.7, 3.55), sharey=True)
-for a, (o, title) in zip(ax, (('all', '(a)  All impact categories'), ('health_all', '(b)  Human Health'))):
+for a, (o, title) in zip(ax, (('all', ('a', 'All impact categories')), ('health_all', ('b', 'Human Health')))):
     a.plot([0, 100], [0, 100], color='#8A8A8A', lw=1, ls='--', label='Equal documentation')
     for s, col, lw in (('all sources', '#075C9A', 1.8), ('literature only', '#C2571A', 1.5)):
         q = c[(c.outcome == o) & (c.sources == s)]; k = gi[(gi.outcome == o) & (gi.sources == s)].iloc[0]
         a.plot(100 * q.cum_exposure.astype(float), 100 * q.cum_documents.astype(float), color=col, lw=lw,
                label=f'{s.capitalize()}: Gini {float(k.gini):.2f} ({float(k.ci_low):.2f}–{float(k.ci_high):.2f})')
-    a.set_title(title, loc='left', fontsize=9.5, fontweight='bold'); a.set_xlim(0, 100); a.set_ylim(0, 100); a.set_aspect('equal')
+    label_axes(a, *title); a.set_xlim(0, 100); a.set_ylim(0, 100); a.set_aspect('equal')
     a.set_xlabel('Cumulative dust exposure (%)'); a.spines[['top', 'right']].set_visible(False)
     a.legend(frameon=False, fontsize=8, loc='upper left', handlelength=1.6, borderaxespad=.2)
 ax[0].set_ylabel('Cumulative documents (%)'); fig.subplots_adjust(left=.075, right=.985, top=.92, bottom=.13, wspace=.1)

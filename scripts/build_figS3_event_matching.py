@@ -8,6 +8,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from panel_labels import label_figure
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 plt.rcParams.update({'font.family': 'Times New Roman', 'pdf.fonttype': 42, 'font.size': 8.5})
 INK, BLUE, GREY = '#222222', '#075C9A', '#8A8A8A'
@@ -32,5 +33,5 @@ b.set_xlabel('Days from first entry in cluster'); b.set_ylabel('Clusters on a hi
 for x, s in ((a, '(a)'), (b, '(b)')):
     x.spines[['top', 'right']].set_visible(False)
 fig.subplots_adjust(left=.2, right=.985, top=.93, bottom=.3, wspace=.24)
-fig.text(.008, .955, '(a)', fontweight='bold', fontsize=11); fig.text(.545, .955, '(b)', fontweight='bold', fontsize=11)
+label_figure(fig, .008, .99, 'a'); label_figure(fig, .545, .99, 'b')
 for e, kw in (('_300dpi.png', {'dpi': 300}), ('.pdf', {}), ('_web.png', {'dpi': 110})): fig.savefig(R + '/visualizations/figS3_event_matching' + e, facecolor='white', **kw)

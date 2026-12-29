@@ -19,6 +19,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 from PIL import ImageFont
+from panel_labels import PT
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -171,7 +172,7 @@ NOTES = [
 def main():
     fig = plt.figure(figsize=(W, 11))      # height trimmed after layout
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.axis('off')
-    L = 0.17                               # left margin for panel letters
+    L = 0.22                               # left margin for panel letters
     y = 0.06
 
     # ---------- (a) pipeline strip ----------
@@ -193,7 +194,7 @@ def main():
             ax.text(x + PAD, y + bh - PAD - (nout - j) * lh(FS_SMALL), ln, ha='left', va='top', fontsize=FS_SMALL, fontweight='bold')
         if k < n - 1:
             arrow(ax, x + bw, y + bh / 2, x + bw + g, y + bh / 2, lw=0.8)
-    ax.text(0.0, y - 0.01, 'a', ha='left', va='top', fontsize=10, fontweight='bold', family='Arial')
+    ax.text(0.02, y - 0.01, '(a)', ha='left', va='top', fontsize=PT, fontweight='bold')
     y += bh + 0.12
     ax.plot([L, W - 0.03], [y, y], color='#BBBBBB', lw=0.5)
     y += 0.1
@@ -213,7 +214,7 @@ def main():
         y0 = y + (hh - len(h) * lh(FS_SMALL)) / 2
         for j, ln in enumerate(h):
             ax.text(x + w_ / 2, y0 + j * lh(FS_SMALL), ln, ha='center', va='top', fontsize=FS_SMALL, fontweight='bold', color='white')
-    ax.text(0.0, y - 0.01, 'b', ha='left', va='top', fontsize=10, fontweight='bold', family='Arial')
+    ax.text(0.02, y - 0.01, '(b)', ha='left', va='top', fontsize=PT, fontweight='bold')
     y += hh + 0.08
     rows_top = y
     row_mid = []
