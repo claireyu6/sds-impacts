@@ -166,7 +166,8 @@ for a, k, m in (('main', 'deaths_main', 'Main estimate: 2019 deaths, GBD 2019 cu
                 ('subtraction', 'deaths_subtraction', 'Deaths at total PM2.5 minus deaths without dust'), ('toxicity -25%', 'deaths_toxicity_minus25', 'Dust toxicity reduced by 25%'), ('toxicity -50%', 'deaths_toxicity_minus50', 'Dust toxicity reduced by 50%'),
                 ('toxicity -75%', 'deaths_toxicity_minus75', 'Dust toxicity reduced by 75%'), ('Orellano, TMREL 4.15', 'deaths_orellano', 'All-cause function of Orellano et al. (2024), threshold 4.15 ug/m3'), ('Orellano, 5 to 70 range', 'deaths_orellano_5to70', 'Same function limited to 5-70 ug/m3'),
                 ('Orellano, circulatory only', 'deaths_orellano_circulatory', 'Circulatory deaths, Orellano et al. (2024); part of deaths_orellano, do not add'), ('Orellano, respiratory only', 'deaths_orellano_respiratory', 'Respiratory deaths, Orellano et al. (2024); part of deaths_orellano, do not add'),
-                ('GEMM', 'deaths_gemm', 'Five causes, GEMM of Burnett et al. (2018), threshold 2.4 ug/m3'), ('GEMM, without Chinese cohort', 'deaths_gemm_no_chinese_cohort', 'Same, with the fit that leaves out the cohort of Chinese men')):
+                ('GEMM', 'deaths_gemm', 'Five causes, GEMM of Burnett et al. (2018), threshold 2.4 ug/m3'), ('GEMM, without Chinese cohort', 'deaths_gemm_no_chinese_cohort', 'Same, with the fit that leaves out the cohort of Chinese men'),
+                ('GBD 2023 curves', 'deaths_gbd2023_curves', 'GBD 2023 risk curves for seven causes, dementia included'), ('GBD 2023 curves, without dementia', 'deaths_gbd2023_curves_no_dementia', 'Same, without dementia')):
     b[k] = b.iso3.map(sc[a]).round(2); codes.append((k, 'deaths per year', m, '0 or more'))
 b['documents_human_health'] = b.iso3.map(t.set_index('iso3').documents_human_health); b['documents_expected'] = b.iso3.map(und.expected); b['under_documentation_index'] = b.iso3.map(und.under_documentation_index)
 codes += [('documents_human_health', 'integer', 'Unique Human Health documents', '0 or more'), ('documents_expected', 'number', 'Human Health documents expected from deaths_main alone (negative binomial model)', 'empty if deaths_main < 1'), ('under_documentation_index', 'number', 'Observed / expected documents', 'below 1 = fewer than expected; empty if deaths_main < 1')]
@@ -187,7 +188,7 @@ if DEATHS:
     T_FILE = '| `country_dust_deaths.csv` | Estimated dust-attributable deaths by country, main and sensitivity cases |\n'
     T_NEWS = '''repeats the check; its capacity models also need
   `database/country_covariates.csv`, built by `build_country_covariates.py`.'''
-    T_IHME = '''- Deaths and risk curves: Institute for Health Metrics and Evaluation, Global Burden of Disease 2023 (deaths) and 2019 (curves). Only our own
+    T_IHME = '''- Deaths and risk curves: Institute for Health Metrics and Evaluation, Global Burden of Disease 2023 (deaths; curves for a sensitivity case) and 2019 (curves). Only our own
   estimates are included, not the IHME files.'''
 else:
     T_FILE = ''

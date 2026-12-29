@@ -7,8 +7,10 @@ Dust-attributable deaths by country, 2019 deaths x long-term mean dust PM2.5 (to
   subtraction          AF_dust = AF_total(C) - AF_total(non-dust)
 Exposure: CAMRO-Dust (MERRA-2) aerodynamic; total PM2.5 at RH 35%; GPWv4 2020 weights.
 Deaths:   IHME GBD 2023 Results tool, 2019 (database/gbd/deaths_2019).
-Curves:   GBD 2019 (database/gbd/risk_curves_gbd2019): IHD and stroke by age 25+; COPD, lung cancer, type 2
+Curves:   main = GBD 2019 (database/gbd/risk_curves_gbd2019): IHD and stroke by age 25+; COPD, lung cancer, type 2
           diabetes 25+; LRI all ages.
+          sensitivity case = GBD 2023 (IHME 2026, database/gbd/risk_curves_gbd2023, *_MEAN_*): the same causes plus dementia, one curve
+          per cause for all adult ages. The IHD, stroke, LRI and dementia files hold LOG relative risks, the others relative risks.
 Orellano: Orellano et al. (2024) RR 1.095 per 10 ug/m3 on deaths from all causes minus injuries, 25+ (log-linear).
 GEMM:     Burnett et al. (2018) SI Table S2 (scripts/gemm_parameters.csv), five causes, 25+, threshold 2.4 ug/m3; the fit without the
           Chinese cohort has no LRI model, so LRI keeps the main fit there.
@@ -34,6 +36,17 @@ CAUSES = {'IHD': ('Ischemic heart disease', 'CVD_IHD'), 'Stroke': ('Stroke', 'CV
           'COPD': ('Chronic obstructive pulmonary disease', 'RESP_COPD'),
           'Lung cancer': ('Tracheal, bronchus, and lung cancer', 'NEO_LUNG'),
           'Type 2 diabetes': ('Diabetes mellitus type 2', 'T2_DM'), 'LRI': ('Lower respiratory infections', 'LRI')}
+DEMENTIA = 'Alzheimer\'s disease and other dementias'
+FILE23 = {'IHD': 'ISCHEMIC_HEART_DISEASE', 'Stroke': 'STROKE', 'COPD': 'COPD', 'Lung cancer': 'LUNG_CANCER', 'Type 2 diabetes': 'DIABETES',
+          'LRI': 'LOWER_RESPIRATORY_INFECTIONS', 'Dementia': 'DEMENTIA'}
+LOG23 = {'IHD', 'Stroke', 'LRI', 'Dementia'}
+
+
+def curve23(k, col):
+    f, = glob.glob(os.path.join(R, f'database/gbd/risk_curves_gbd2023/*_PM_RR_{FILE23[k]}_MEAN_*.CSV'))
+    d = pd.read_csv(f); x = d['risk' if 'risk' in d else 'exposure'].values; v = d[col].values
+    assert v[0] == (0 if k in LOG23 else 1), (k, v[0])     # log RR starts at 0, RR at 1
+    return x, v if k in LOG23 else np.log(v)
 
 
 def curve(key, col):
@@ -71,7 +84,8 @@ def main():
     i19 = years.index(2019)
     m = (np.mean(D, 0)[cells], np.mean(T, 0)[cells]); y19 = (D[i19][cells], T[i19][cells])
 
-    g = pd.read_csv(glob.glob(os.path.join(R, 'database/gbd/deaths_2019/*.csv'))[0])
+    g = pd.concat(map(pd.read_csv, sorted(glob.glob(os.path.join(R, 'database/gbd/deaths_2019/*.csv')))))
+    g = g.drop_duplicates(['location_name', 'cause_name', 'age_name']); assert set(g.year) == {2019}
     g['iso3'] = g.location_name.map({**name_to_iso3(), **EXTRA})
     assert g.iso3.notna().all() and g.groupby('iso3').location_name.nunique().max() == 1
     Y = g.pivot_table(index='iso3', columns=['cause_name', 'age_name'], values='val', aggfunc='sum').fillna(0)
@@ -96,6 +110,13 @@ def main():
                 out[k] = Y[name, 'All ages' if k == 'LRI' else '25+ years'].values * cm(dust_af(f, nd, dust, w, method))
         out = pd.DataFrame(out, index=C)
         return out if by else out.sum(axis=1)
+
+    def gbd23(expo, col='mean', tm=4.15):          # by cause
+        dust, tot = expo; nd = np.maximum(tot - dust, 0); out = {}
+        for k in FILE23:
+            y = Y[DEMENTIA if k == 'Dementia' else CAUSES[k][0], 'All ages' if k == 'LRI' else '25+ years'].values
+            out[k] = y * cm(dust_af(af_curve(curve23(k, col), tm), nd, dust, 1.0, 'proportional'))
+        return pd.DataFrame(out, index=C)
 
     def orellano(expo, tm, rr=1.095, cap=np.inf, causes=None):
         dust, tot = expo; b = np.log(rr) / 10
@@ -122,12 +143,16 @@ def main():
     S['TMREL 2.4'] = gbd(m, tm=2.4); S['TMREL 5.9'] = gbd(m, tm=5.9)
     S['2019 dust only'] = gbd(y19); S['2019 dust, subtraction'] = gbd(y19, method='subtraction')
     S['Orellano, TMREL 4.15'] = orellano(m, 4.15); S['Orellano, no threshold'] = orellano(m, 0.0)
+    b23 = gbd23(m); print('GBD 2023 curves by cause', b23.sum().round(-2).to_dict())
+    n23 = {'GBD 2023 curves': b23.sum(axis=1), 'GBD 2023 curves, lower 95%': gbd23(m, 'lower').sum(axis=1),
+           'GBD 2023 curves, upper 95%': gbd23(m, 'upper').sum(axis=1), 'GBD 2023 curves, without dementia': b23.drop(columns='Dementia').sum(axis=1)}
     # HRAPIE-2 (WHO Europe 2025, section 1.3.3 and Table 2): use the RRs from 5 (AQG level) to 70 ug/m3
     S['Orellano, 5 to 70 range'] = orellano(m, 5.0, cap=70.0)
     # breakdown by cause, part of (not additional to) 'Orellano, TMREL 4.15'
     S['Orellano, circulatory only'] = orellano(m, 4.15, 1.127, causes=['Cardiovascular diseases'])
     S['Orellano, respiratory only'] = orellano(m, 4.15, 1.136, causes=['Chronic respiratory diseases', 'Lower respiratory infections'])
     S['GEMM'] = gemm(m); S['GEMM, lower 95%'] = gemm(m, -1.96); S['GEMM, upper 95%'] = gemm(m, 1.96); S['GEMM, without Chinese cohort'] = gemm(m, cn=False)
+    S.update(n23)
     lo, up = orellano(m, 5.0), S['Orellano, 5 to 70 range']; print('5 to 70 vs 5 and above:', round(lo.sum()), round(up.sum()), '| population share in cells above 70:', round(float(np.asarray(W.sum(0)).ravel()[m[1] > 70].sum() / P.sum()), 4))
     S = pd.DataFrame(S); yang, _ = load_yang(a.yang); S['Yang et al. 2022'] = pd.Series(yang)
 

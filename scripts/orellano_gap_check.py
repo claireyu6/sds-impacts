@@ -1,6 +1,6 @@
 """Health documentation gap with Orellano et al. (2024) deaths instead of the GBD 2019 curves. 2026-12-29.
-Reruns gap_statistics.analyse for the main estimate (check: must reproduce the published values) and two
-Orellano cases, each on its own countries with >= 1 death and on the 181 countries of the main analysis.
+Reruns gap_statistics.analyse for the main estimate (check: must reproduce the published values) and Orellano,
+GEMM and GBD 2023 cases, each on its own countries with >= 1 death and on the 181 countries of the main analysis.
   python3 -I scripts/orellano_gap_check.py      -> manuscript/analysis/orellano_gap_check.csv"""
 import csv, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -13,7 +13,8 @@ COV = {r['iso3']: r for r in csv.DictReader(open(os.path.join(HERE, '..', 'datab
 MAIN = list(S.index[S['main'] >= 1])
 RUNS = {'gbd2019': ('main', False), 'orellano': ('Orellano, TMREL 4.15', False), 'orellano_same181': ('Orellano, TMREL 4.15', True),
         'orellano_5to70': ('Orellano, 5 to 70 range', False),
-        'gemm_same181': ('GEMM', True), 'gemm_noCN_same181': ('GEMM, without Chinese cohort', True)}
+        'gemm_same181': ('GEMM', True), 'gemm_noCN_same181': ('GEMM, without Chinese cohort', True),
+        'gbd2023_same181': ('GBD 2023 curves', True), 'gbd2023_no_dementia_same181': ('GBD 2023 curves, without dementia', True)}
 
 
 def run(k):
