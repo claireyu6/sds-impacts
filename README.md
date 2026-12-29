@@ -9,7 +9,7 @@ Scripts that collected, screened and geolocated the records, built the database 
 - **Code (this repository):** archived on Zenodo, DOI [10.5281/zenodo.25430099](https://doi.org/10.5281/zenodo.25430099) (v1.0.0); all versions: [10.5281/zenodo.25430098](https://doi.org/10.5281/zenodo.25430098)
 - **Data (database CSV and GeoJSON, taxonomy, codebook):** Zenodo, DOI [data DOI]
 
-The data are not in this repository. Download the data deposit and place its files as shown under *Inputs* before running anything.
+The data are not in this repository. The data deposit holds the database and the country-level results. Most scripts read the study's working files, which contain titles of news and social media items that cannot be redistributed, so they document the methods but do not run on the deposit alone (see *Inputs*).
 
 ## Layout
 
@@ -34,7 +34,7 @@ visualizations/prisma_flow_journal.dot   Graphviz source for the screening flow 
 | TikTok | `tiktok/omkar_tiktok.py`, `tiktok/apify_tiktok.py` (search); `tiktok/merge_tiktok_init.py` |
 | ReliefWeb | `news_reports/reliefweb_count_check.py` (coverage check; the original API pull was not retained) |
 
-Platform searches cannot be repeated exactly, because search endpoints and results change over time. The deposited records, not these scripts, make the analysis reproducible.
+Platform searches cannot be repeated exactly, because search endpoints and results change over time. The deposited entries, not the searches, are the basis for reuse.
 
 Final category, subcategory and location labels were assigned by a large language model used interactively (see the paper, Section 2.4); that step has no script.
 
@@ -52,9 +52,9 @@ Final category, subcategory and location labels were assigned by a large languag
 | Dust exposure (CAMRO-Dust, MERRA-2) | `reduce_camro_dust.py`, `build_camro_exposure.py`, `country_exposure_camro.py` |
 | Dust-attributable deaths | `dust_burden_gbd.py` |
 | Documentation gap | `gap_statistics.py` (once per denominator, see below), `exposure_gap_checks.py`, `orellano_gap_check.py`, `cause_specific_gap.py` |
-| Season and storm timing | `dust_season_test.py`, `event_matching_camro.py` |
+| Season and storm timing | `dust_season_test.py`, `event_matching_camro.py`, `literature_only_trend.py` |
 
-The taxonomy of record is `TAXONOMY` in `build_impact_table.py`. `compute_country_exposure.py`, `health_burden.py` and `event_matching.py` are earlier versions of the exposure, burden and timing steps and are not used for the paper's results.
+The taxonomy of record is `TAXONOMY` in `build_impact_table.py`; the direction of effect of each specific impact is in `build_table3_direction_classification.py`. `compute_country_exposure.py`, `health_burden.py` and `event_matching.py` are earlier versions of the exposure, burden and timing steps and are not used for the paper's results.
 
 `gap_statistics.py` is run as
 
@@ -95,12 +95,15 @@ Charts use the soft palette: set `SDS_PALETTE=soft` (see `chart_palette.py`).
 
 ## Inputs
 
-From the data deposit, mainly:
-- `database/sds_impacts_meta_deduped_v2.csv` (and `_v2_iso3.csv`)
-- `database/geo_corrections_log.csv`
-- `database/country_covariates.csv`
-- `manuscript/SI/TableS1_taxonomy_direction.csv`
-- `scopus_lit_search/TableS2_scopus_queries.csv`
+Working files, not redistributed in full (each script's header names what it reads):
+- `database/sds_impacts_meta_deduped_v2.csv` and `_v2_iso3.csv`: the database with all titles
+- `database/event_dates_nonliterature.csv`: dates of news, report and social media entries
+- `database/country_covariates.csv`: World Bank and SCImago values, built by `build_country_covariates.py`
+
+What the data deposit gives instead:
+- `sds_impacts_database.csv`: the same entries, with titles of news and social media items removed and direction of effect, ISO codes and dates included. Direction cannot be recomputed for the entries without titles.
+- `taxonomy_TableS1.csv` and Tables S2-S4: taxonomy, Scopus queries, keyword and exclusion terms
+- country files: documentation, dust exposure, dust-attributable deaths, and the regression results
 
 From other providers, under their own terms, and not redistributed here:
 - CAMRO-Dust (UMBC): downloaded by `reduce_camro_dust.py` into `database/camro_dust/`

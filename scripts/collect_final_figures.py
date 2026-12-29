@@ -47,7 +47,7 @@ ITEMS = [
     ('supplement', 'Table S5', 'TableS5_validation', ['manuscript/validation/summary.csv', 'manuscript/validation/per_category.csv', 'manuscript/validation/TableS10_confusion_category.csv', 'manuscript/validation/confusion_subcategory.csv', f'{SI}/images/TableS5_validation_v8_17cm.png', f'{SI}/images/TableS5_validation_v8_17cm.pdf'], 'final, csv + 17 cm image (single coder; kappa pending a second coder)'),
     ('supplement', 'Table S10', 'TableS10_cells_by_subcategory', [f'{AN}/cells_by_subcategory.csv'], 'final'),
     ('supplement', 'Table S7', 'TableS7_entries_without_country', [f'{AN}/no_country_by_source.csv', f'{AN}/no_country_by_category.csv', f'{SI}/images/TableS7_entries_without_country_v8_17cm.png', f'{SI}/images/TableS7_entries_without_country_v8_17cm.pdf'], 'final (csv + 17 cm image)'),
-    ('supplement', 'Table S15', 'TableS15_database_comparison', [f'{SI}/TableS14_database_comparison_draft.md'], 'draft: points marked CHECK need confirming'),
+    ('supplement', 'Table S15', 'TableS15_database_comparison', [f'{SI}/TableS14_database_comparison_draft.md'], 'final (checked 2026-12-29)'),
 ] + [
     # Figures S1-S7 (regional maps) removed 2026-12-20 (Claire): Fig. 6b-i covers every region. Sources kept in mapping/.
 

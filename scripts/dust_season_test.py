@@ -16,7 +16,6 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 def load():
     iso = {r['country']: r['iso3'] for r in csv.DictReader(open(os.path.join(R, 'database/country_iso3_lookup_v2.csv'), encoding='utf-8-sig'))}
     r = pd.read_csv(os.path.join(R, 'database/event_dates_nonliterature.csv'), keep_default_na=False)
-    r.loc[r.url.str.contains('eiQHQRwqcnw'), 'country'] = 'New Zealand'   # corrected in database v2, not yet in the dates file
     r['iso3'] = r.country.map(iso).fillna('')
     u = r[(r.date != '') & (r.iso3 != '')].copy()
     u['ym'] = u.date.str[:7]; u['month'] = u.date.str[5:7].astype(int)
