@@ -7,8 +7,11 @@ Deduplication of the database was exact-match only, so one story carried by many
   north_korea_only, all_but_north_korea   'story' split in two, to show which story drives a change
   storm_all  as 'storm', for news, reports and social media (each source type separately); an upper bound
 Within a merged document one entry is kept per country and subcategory. Literature is never merged.
-  /opt/miniconda3/bin/python3 scripts/repeated_news_check.py  -> manuscript/analysis/repeated_news/{summary,stories,story_members}.csv"""
-import collections, csv, os, sys, tempfile
+  python scripts/repeated_news_check.py [--deposit FOLDER]  -> manuscript/analysis/repeated_news/{summary,stories,story_members}.csv
+--deposit reads the public data deposit instead of the working files: stories come from its news_story column, deaths from
+country_dust_deaths.csv, and story_members.csv is not written because the deposit has no news titles. Both ways need
+database/country_covariates.csv for the income groups and capacity models."""
+import argparse, collections, csv, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import pandas as pd
@@ -42,6 +45,16 @@ def load():
     d['date'] = d.date.fillna(''); d['main'] = [u or t for u, t in zip(d.doi_url, d.title)]; d['story_name'] = ''
     for c, a, b, p, name in STORY:
         d.loc[(d.source == 'GDELT') & (d.country == c) & d.date.between(a, b) & d.title.str.contains(p, case=False), 'story_name'] = f'{c}: {name}'
+    return group(d)
+
+
+def load_deposit(folder):
+    d = pd.read_csv(f'{folder}/sds_impacts_database.csv', keep_default_na=False)
+    d['main'] = 'document ' + d.document_id.astype(str); d['story_name'] = d.news_story
+    return group(d)
+
+
+def group(d):
     d['story'] = d.story_name.where(d.story_name != '', d.main)
     for k, types in (('storm', ['News']), ('storm_all', ['News', 'Reports', 'Social media'])):
         x = d[d.source_type.isin(types) & (d.date != '') & (d.country != '')].sort_values(['source_type', 'country', 'date']); t = pd.to_datetime(x.date)
@@ -77,8 +90,10 @@ def run(a):
 
 
 if __name__ == '__main__':
-    d = load(); K = ['main', 'story', 'storm', 'storm_all', 'north_korea_only', 'all_but_north_korea']; os.makedirs(OUT, exist_ok=True)
-    S = pd.read_csv(f'{R}/manuscript/analysis/dust_burden/scenarios_by_country.csv', keep_default_na=False, na_values=['']).set_index('iso3'); S = S[S['main'] >= 1]
+    ap = argparse.ArgumentParser(); ap.add_argument('--deposit'); dep = ap.parse_args().deposit
+    d = load_deposit(dep) if dep else load(); K = ['main', 'story', 'storm', 'storm_all', 'north_korea_only', 'all_but_north_korea']; os.makedirs(OUT, exist_ok=True)
+    S = pd.read_csv(f'{dep}/country_dust_deaths.csv' if dep else f'{R}/manuscript/analysis/dust_burden/scenarios_by_country.csv', keep_default_na=False, na_values=['']).set_index('iso3')
+    S = S.rename(columns={'deaths_main': 'main', 'deaths_orellano': 'Orellano, TMREL 4.15', 'deaths_gemm': 'GEMM'}); S = S[S['main'] >= 1]
     cov = {r['iso3']: r for r in csv.DictReader(open(f'{R}/database/country_covariates.csv', encoding='utf-8-sig'))}
     jobs = [(k, n, S[c].astype(float).to_dict(), docs_for(d, k), cov) for k in K for n, c in (('GBD', 'main'), ('Orellano', 'Orellano, TMREL 4.15'), ('GEMM', 'GEMM'))]
     with ProcessPoolExecutor(8) as p: H = dict(p.map(run, jobs))
@@ -101,4 +116,4 @@ if __name__ == '__main__':
     T = pd.DataFrame(B); T.to_csv(f'{OUT}/summary.csv')  # collect_final_figures.py copies it as TableS16_repeated_news.csv
     pd.set_option('display.width', 250, 'display.max_rows', 200, 'display.max_colwidth', 90); print(T.to_string())
     s = d[d.story_name != ''].groupby('story_name').agg(articles=('main', 'nunique'), entries=('main', 'size'), first=('date', 'min')).sort_values('articles', ascending=False); s.to_csv(f'{OUT}/stories.csv'); print(s, len(s), s.articles.sum())
-    d[d.story_name != ''][['story_name', 'date', 'title', 'subcategory']].sort_values(['story_name', 'date']).to_csv(f'{OUT}/story_members.csv', index=False)
+    if not dep: d[d.story_name != ''][['story_name', 'date', 'title', 'subcategory']].sort_values(['story_name', 'date']).to_csv(f'{OUT}/story_members.csv', index=False)

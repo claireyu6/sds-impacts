@@ -14,6 +14,7 @@ import ast, collections, csv, json, os, re, shutil
 import pandas as pd
 
 from build_impact_table import classify_impacts
+import repeated_news_check
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
@@ -54,6 +55,9 @@ with open(os.path.join(ROOT, 'database', 'event_dates_nonliterature.csv'), newli
 
 with open(SRC, newline='', encoding='utf-8-sig') as f:
     rows = list(csv.DictReader(f))
+# label of the repeated news story an article belongs to (Table S16); our own wording, not the article titles
+st = repeated_news_check.load(); assert list(st.title) == [r['title'] for r in rows] and list(st.subcategory) == [r['subcategory'] for r in rows]
+stories = [s.lstrip(': ') for s in st.story_name]
 docs = {}
 out = []
 for i, r in enumerate(rows, 1):
@@ -68,6 +72,7 @@ for i, r in enumerate(rows, 1):
         'country': r['country'], 'iso3': r['iso3'], 'unit_type': r['unit_type'] or ('none' if not r['country'] else ''),
         'sovereign_iso3': r['sovereign_iso3'], 'latitude': r['latitude'], 'longitude': r['longitude'], 'year': year,
         'direction': direction(r), 'date': dates.get((r['doi_url'], r['title']), ('', ''))[0], 'date_type': dates.get((r['doi_url'], r['title']), ('', ''))[1],
+        'news_story': stories[i - 1],
     })
 fields = list(out[0])
 with open(os.path.join(OUT, 'sds_impacts_database.csv'), 'w', newline='', encoding='utf-8') as f:
@@ -98,6 +103,7 @@ CODEBOOK = [
     ('direction', 'text', 'Direction of the documented effect, from the specific impacts matched in the title (Table S1): positive if any is positive, neutral if all are neutral, otherwise negative', 'negative; neutral; positive; not classified (no specific impact matched)'),
     ('date', 'date', 'Exact date for reports, news and social media; not the date of the storm', 'YYYY-MM-DD or empty'),
     ('date_type', 'text', 'What the date refers to', 'report date; first seen by GDELT; upload date; video creation; empty'),
+    ('news_story', 'text', 'Our label for a news story carried by more than one article (grouped by hand; same country, dated 3 days or less apart). To count each story once, keep one entry per news_story, country and subcategory, and count news_story as one document', f'{len(set(stories) - {""})} labels, or empty (not news, or a story found in one article only)'),
 ]
 CODE = [('sds_impacts_database.csv / .geojson', *c) for c in CODEBOOK]
 SI, AN = os.path.join(ROOT, 'manuscript', 'SI'), os.path.join(ROOT, 'manuscript', 'analysis')
@@ -206,6 +212,10 @@ Files are UTF-8. Empty cells mean not available. Table numbers are those of the 
 - **Direction** is read from title keywords; {sum(r['direction'] == 'not classified' for r in out)} entries match no specific impact and are "not classified".
 - **Location:** {len(c):,} entries have a country or territory. Coordinates are often country or city centroids.
 - **Dates** are publication, upload or first-seen dates, not storm dates.
+- **Repeated news stories:** only exact duplicates were removed, so a story carried by several outlets appears several times. `news_story` labels
+  {len({r['document_id'] for r in out if r['news_story']})} news articles that belong to {len(set(stories) - {""})} such stories, so that each can be counted once (Table S16). One person grouped them from the titles.
+  `scripts/repeated_news_check.py --deposit <this folder>` in the code repository repeats the check; its capacity models also need
+  `database/country_covariates.csv`, built by `build_country_covariates.py`.
 - **Searches** ran 16 June - 15 July 2026, in English only.
 - **Platform content:** for GDELT, YouTube and TikTok, only the URL and identifier are given, with our derived fields. Titles, descriptions
   and media are not redistributed, and some links may no longer work. Because titles are removed, direction cannot be recomputed for these entries.
