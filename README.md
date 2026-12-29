@@ -50,7 +50,7 @@ Final category, subcategory and location labels were assigned by a large languag
 | --- | --- |
 | Descriptive counts, covariates, dates | `analyze_database_summary.py`, `analyze_section3.py`, `build_country_covariates.py`, `build_event_dates.py`, `regional_definitions.py` |
 | Dust exposure (CAMRO-Dust, MERRA-2) | `reduce_camro_dust.py`, `build_camro_exposure.py`, `country_exposure_camro.py` |
-| Dust-attributable deaths | `dust_burden_gbd.py` |
+| Dust-attributable deaths (GBD 2019 main; Orellano et al. 2024 and GEMM as alternatives) | `dust_burden_gbd.py` |
 | Documentation gap | `gap_statistics.py` (once per denominator, see below), `exposure_gap_checks.py`, `orellano_gap_check.py`, `cause_specific_gap.py` |
 | Season and storm timing | `dust_season_test.py`, `event_matching_camro.py`, `literature_only_trend.py` |
 
@@ -111,6 +111,8 @@ From other providers, under their own terms, and not redistributed here:
 - GBD 2023 deaths for 2019 (IHME GBD Results tool): `database/gbd/deaths_2019/`
 - GBD 2019 PM2.5 risk curves (IHME GHDx): `database/gbd/risk_curves_gbd2019/`
 - Country mortality table of Yang et al. (2022), for comparison: passed with `--yang`
+
+The GEMM parameters (Burnett et al., 2018, https://doi.org/10.1073/pnas.1803222115, SI Table S2) are included as `scripts/gemm_parameters.csv`.
 
 Downloaded automatically on first run and not redistributed here: Natural Earth 1:110m countries, and the NASA Earth Observatory NDVI composite (see the header of `build_vegetation_basemap.py` for the source and credit).
 

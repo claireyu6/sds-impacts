@@ -156,7 +156,8 @@ b = pd.DataFrame({'iso3': sc.index}); b.insert(1, 'country', b.iso3.map(NAME)); 
 for a, k, m in (('main', 'deaths_main', 'Main estimate: 2019 deaths, GBD 2019 curves, dust share of total PM2.5'), ('curve lower 95%', 'deaths_low', 'Main estimate with the lower 95% limit of the curves'), ('curve upper 95%', 'deaths_high', 'Main estimate with the upper 95% limit of the curves'),
                 ('subtraction', 'deaths_subtraction', 'Deaths at total PM2.5 minus deaths without dust'), ('toxicity -25%', 'deaths_toxicity_minus25', 'Dust toxicity reduced by 25%'), ('toxicity -50%', 'deaths_toxicity_minus50', 'Dust toxicity reduced by 50%'),
                 ('toxicity -75%', 'deaths_toxicity_minus75', 'Dust toxicity reduced by 75%'), ('Orellano, TMREL 4.15', 'deaths_orellano', 'All-cause function of Orellano et al. (2024), threshold 4.15 ug/m3'), ('Orellano, 5 to 70 range', 'deaths_orellano_5to70', 'Same function limited to 5-70 ug/m3'),
-                ('Orellano, circulatory only', 'deaths_orellano_circulatory', 'Circulatory deaths, Orellano et al. (2024); part of deaths_orellano, do not add'), ('Orellano, respiratory only', 'deaths_orellano_respiratory', 'Respiratory deaths, Orellano et al. (2024); part of deaths_orellano, do not add')):
+                ('Orellano, circulatory only', 'deaths_orellano_circulatory', 'Circulatory deaths, Orellano et al. (2024); part of deaths_orellano, do not add'), ('Orellano, respiratory only', 'deaths_orellano_respiratory', 'Respiratory deaths, Orellano et al. (2024); part of deaths_orellano, do not add'),
+                ('GEMM', 'deaths_gemm', 'Five causes, GEMM of Burnett et al. (2018), threshold 2.4 ug/m3'), ('GEMM, without Chinese cohort', 'deaths_gemm_no_chinese_cohort', 'Same, with the fit that leaves out the cohort of Chinese men')):
     b[k] = b.iso3.map(sc[a]).round(2); codes.append((k, 'deaths per year', m, '0 or more'))
 b['documents_human_health'] = b.iso3.map(t.set_index('iso3').documents_human_health); b['documents_expected'] = b.iso3.map(und.expected); b['under_documentation_index'] = b.iso3.map(und.under_documentation_index)
 codes += [('documents_human_health', 'integer', 'Unique Human Health documents', '0 or more'), ('documents_expected', 'number', 'Human Health documents expected from deaths_main alone (negative binomial model)', 'empty if deaths_main < 1'), ('under_documentation_index', 'number', 'Observed / expected documents', 'below 1 = fewer than expected; empty if deaths_main < 1')]
@@ -215,7 +216,7 @@ Files are UTF-8. Empty cells mean not available. Table numbers are those of the 
 - Population totals and income groups: World Bank.
 - Deaths and risk curves: Institute for Health Metrics and Evaluation, Global Burden of Disease 2023 (deaths) and 2019 (curves). Only our own
   estimates are included, not the IHME files.
-- Additional risk functions: Orellano et al. (2024).
+- Additional risk functions: Orellano et al. (2024) and GEMM (Burnett et al., 2018).
 
 ## License
 

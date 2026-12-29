@@ -10,6 +10,8 @@ Deaths:   IHME GBD 2023 Results tool, 2019 (database/gbd/deaths_2019).
 Curves:   GBD 2019 (database/gbd/risk_curves_gbd2019): IHD and stroke by age 25+; COPD, lung cancer, type 2
           diabetes 25+; LRI all ages.
 Orellano: Orellano et al. (2024) RR 1.095 per 10 ug/m3 on deaths from all causes minus injuries, 25+ (log-linear).
+GEMM:     Burnett et al. (2018) SI Table S2 (scripts/gemm_parameters.csv), five causes, 25+, threshold 2.4 ug/m3; the fit without the
+          Chinese cohort has no LRI model, so LRI keeps the main fit there.
 Ranges are the curves' 95% limits applied to all causes together; exposure and death-count uncertainty are left out.
   python3 -I scripts/dust_burden_gbd.py --pop <GPWv4 count .nc> --yang <countrymortality.xlsx>
 """
@@ -101,6 +103,16 @@ def main():
         f = lambda c: 1 - np.exp(-b * np.maximum(np.minimum(c, cap) - tm, 0))   # risk held constant above cap
         return pd.Series(y * cm(dust_af(f, np.maximum(tot - dust, 0), dust, 1.0, 'proportional')), C)
 
+    gp = pd.read_csv(os.path.join(R, 'scripts/gemm_parameters.csv'))
+
+    def gemm(expo, z=0, cn=True):
+        dust, tot = expo; nd = np.maximum(tot - dust, 0); o = np.zeros(len(C))
+        for r in gp[gp.cause != 'NCD+LRI'].to_dict('records'):
+            x = '' if cn or np.isnan(r['theta_noCN']) else '_noCN'; th = r['theta' + x] + z * r['se' + x]
+            f = lambda c: (lambda k: 1 - np.exp(-th * np.log1p(k / r['alpha' + x]) / (1 + np.exp(-(k - r['mu' + x]) / r['nu' + x]))))(np.maximum(c - 2.4, 0))
+            o += Y[CAUSES[r['cause']][0], r['age'] + ' years'].values * cm(dust_af(f, nd, dust, 1.0, 'proportional'))
+        return pd.Series(o, C)
+
     B = gbd(m, by=True)
     S = {'main': B.sum(axis=1), 'curve lower 95%': gbd(m, col='lower'), 'curve upper 95%': gbd(m, col='upper'),
          'subtraction': gbd(m, method='subtraction')}
@@ -115,6 +127,7 @@ def main():
     # breakdown by cause, part of (not additional to) 'Orellano, TMREL 4.15'
     S['Orellano, circulatory only'] = orellano(m, 4.15, 1.127, causes=['Cardiovascular diseases'])
     S['Orellano, respiratory only'] = orellano(m, 4.15, 1.136, causes=['Chronic respiratory diseases', 'Lower respiratory infections'])
+    S['GEMM'] = gemm(m); S['GEMM, lower 95%'] = gemm(m, -1.96); S['GEMM, upper 95%'] = gemm(m, 1.96); S['GEMM, without Chinese cohort'] = gemm(m, cn=False)
     lo, up = orellano(m, 5.0), S['Orellano, 5 to 70 range']; print('5 to 70 vs 5 and above:', round(lo.sum()), round(up.sum()), '| population share in cells above 70:', round(float(np.asarray(W.sum(0)).ravel()[m[1] > 70].sum() / P.sum()), 4))
     S = pd.DataFrame(S); yang, _ = load_yang(a.yang); S['Yang et al. 2022'] = pd.Series(yang)
 

@@ -12,7 +12,8 @@ S = pd.read_csv(f'{A}/dust_burden/scenarios_by_country.csv', keep_default_na=Fal
 COV = {r['iso3']: r for r in csv.DictReader(open(os.path.join(HERE, '..', 'database', 'country_covariates.csv'), encoding='utf-8-sig'))}
 MAIN = list(S.index[S['main'] >= 1])
 RUNS = {'gbd2019': ('main', False), 'orellano': ('Orellano, TMREL 4.15', False), 'orellano_same181': ('Orellano, TMREL 4.15', True),
-        'orellano_5to70': ('Orellano, 5 to 70 range', False)}
+        'orellano_5to70': ('Orellano, 5 to 70 range', False),
+        'gemm_same181': ('GEMM', True), 'gemm_noCN_same181': ('GEMM, without Chinese cohort', True)}
 
 
 def run(k):
