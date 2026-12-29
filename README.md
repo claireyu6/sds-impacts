@@ -86,7 +86,7 @@ and again with `--exposure-col dustdeaths_orellano`, and with `--exposure manusc
 | Images of Tables S5, S7, S8, S9 | `build_si_table_images.py --v6` |
 | Table S13 | `build_impact_table.py`, then `build_impact_table_xlsx.py` |
 | Table S14c | `cause_specific_gap.py` |
-| Table S16 | `repeated_news_check.py` (or `repeated_news_check.py --deposit FOLDER` to run it from the data deposit) |
+| Table S16 | `repeated_news_check.py` (`--deposit FOLDER` repeats the entry and document counts from the data deposit) |
 | All | `collect_final_figures.py` copies the final set; `build_zenodo_staging.py` builds the data deposit |
 
 Some script and output names keep earlier figure and table numbers.
@@ -103,7 +103,7 @@ Working files, not redistributed in full (each script's header names what it rea
 What the data deposit gives instead:
 - `sds_impacts_database.csv`: the same entries, with titles of news and social media items removed and direction of effect, ISO codes, dates and repeated-story labels (`news_story`) included. Direction cannot be recomputed for the entries without titles.
 - `taxonomy_TableS1.csv` and Tables S2-S4: taxonomy, Scopus queries, keyword and exclusion terms
-- country files: documentation, dust exposure, dust-attributable deaths, and the regression results
+- country files: documentation, dust exposure and the regression results. Dust-attributable deaths by country are held back until IHME confirms how they may be shared (`build_zenodo_staging.py --with-deaths` adds them)
 
 From other providers, under their own terms, and not redistributed here:
 - CAMRO-Dust (UMBC): downloaded by `reduce_camro_dust.py` into `database/camro_dust/`

@@ -7,9 +7,11 @@ Zenodo data deposit. Writes zenodo_staging/ from the working files; nothing is u
   country_*.csv                          country-level results; dust exposure and dust deaths are separate files because
                                          they are derived from third-party data (CAMRO-Dust, IHME GBD)
   codebook.csv, README.md, LICENSE.md
+  country_dust_deaths.csv is held back until IHME confirms how estimates derived from GBD may be shared: it is written to
+  zenodo_held/ instead. Run with --with-deaths to put it in the deposit.
 Not included: Yang et al. (2022) deaths, SCImago output counts, IHME input files, platform titles.
 """
-import ast, collections, csv, json, os, re, shutil
+import ast, collections, csv, json, os, re, shutil, sys
 
 import pandas as pd
 
@@ -19,7 +21,8 @@ import repeated_news_check
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 SRC = os.path.join(ROOT, 'database', 'sds_impacts_meta_deduped_v2_iso3.csv')
-OUT = os.path.join(ROOT, 'zenodo_staging')
+OUT = os.path.join(ROOT, 'zenodo_staging'); HELD = os.path.join(ROOT, 'zenodo_held')
+DEATHS = '--with-deaths' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 PLATFORM = {'GDELT', 'YouTube', 'TikTok'}
 
@@ -168,6 +171,11 @@ for a, k, m in (('main', 'deaths_main', 'Main estimate: 2019 deaths, GBD 2019 cu
 b['documents_human_health'] = b.iso3.map(t.set_index('iso3').documents_human_health); b['documents_expected'] = b.iso3.map(und.expected); b['under_documentation_index'] = b.iso3.map(und.under_documentation_index)
 codes += [('documents_human_health', 'integer', 'Unique Human Health documents', '0 or more'), ('documents_expected', 'number', 'Human Health documents expected from deaths_main alone (negative binomial model)', 'empty if deaths_main < 1'), ('under_documentation_index', 'number', 'Observed / expected documents', 'below 1 = fewer than expected; empty if deaths_main < 1')]
 put(b.sort_values('iso3'), 'country_dust_deaths.csv', codes)
+if not DEATHS:
+    os.makedirs(HELD, exist_ok=True); os.replace(os.path.join(OUT, 'country_dust_deaths.csv'), os.path.join(HELD, 'country_dust_deaths.csv'))
+    held = [k for k in CODE if k[0] == 'country_dust_deaths.csv']; CODE = [k for k in CODE if k[0] != 'country_dust_deaths.csv']
+    with open(os.path.join(HELD, 'codebook_country_dust_deaths.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f); w.writerow(['file', 'column', 'type_or_unit', 'meaning', 'allowed_values']); w.writerows(held)
 g = rd(f'{SI}/TableS13_regression.csv'); g.to_csv(os.path.join(OUT, 'TableS14_regression.csv'), index=False)
 CODE += [('TableS14_regression.csv', *k) for k in (('denominator', 'text', 'Exposure or burden measure', 'text'), ('documents', 'text', 'Documents counted', 'text'), ('model', 'text', 'Terms in the negative binomial model', 'text'), ('term', 'text', 'Model term', 'text'),
          ('IRR', 'number', 'Incidence rate ratio', 'above 0'), ('IRR_low', 'number', 'Lower 95% limit', 'above 0'), ('IRR_high', 'number', 'Upper 95% limit', 'above 0'), ('pseudo_R2', 'number', 'McFadden pseudo-R2', '0-1'), ('n', 'integer', 'Countries in the model', '1 or more'))]
@@ -175,6 +183,19 @@ assert set(g.columns) == {k[1] for k in CODE if k[0] == 'TableS14_regression.csv
 
 with open(os.path.join(OUT, 'codebook.csv'), 'w', newline='', encoding='utf-8') as f:
     w = csv.writer(f); w.writerow(['file', 'column', 'type_or_unit', 'meaning', 'allowed_values']); w.writerows(CODE)
+if DEATHS:
+    T_FILE = '| `country_dust_deaths.csv` | Estimated dust-attributable deaths by country, main and sensitivity cases |\n'
+    T_NEWS = '''repeats the check; its capacity models also need
+  `database/country_covariates.csv`, built by `build_country_covariates.py`.'''
+    T_IHME = '''- Deaths and risk curves: Institute for Health Metrics and Evaluation, Global Burden of Disease 2023 (deaths) and 2019 (curves). Only our own
+  estimates are included, not the IHME files.'''
+else:
+    T_FILE = ''
+    T_NEWS = '''repeats the entry and document counts. The
+  comparison with deaths needs the country death estimates, which are not included.'''
+    T_IHME = '''- Deaths and risk curves: Institute for Health Metrics and Evaluation, Global Burden of Disease 2023 (deaths) and 2019 (curves). Our estimates of
+  dust-attributable deaths by country are not included, because IHME's terms limit use to non-commercial purposes. They can be recalculated with
+  the code and the IHME files. `TableS14_regression.csv` holds model results only.'''
 open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8').write(f"""# Global multi-source database of sand and dust storm impacts
 
 Version 1.0.0. Claire M. Yu and Daniel Tong. DOI: [data DOI]
@@ -200,8 +221,7 @@ Multi-Sector Global Evidence Map*. Code: https://github.com/claireyu6/sds-impact
 | `country_documentation.csv` | Entries and documents by country, with direction of effect |
 | `country_by_subcategory.csv` | Entries by country and subcategory ({len(x)} countries and territories) |
 | `country_dust_exposure.csv` | Dust exposure by country, annual and by month |
-| `country_dust_deaths.csv` | Estimated dust-attributable deaths by country, main and sensitivity cases |
-| `TableS14_regression.csv` | Documentation-gap models |
+{T_FILE}| `TableS14_regression.csv` | Documentation-gap models |
 
 Files are UTF-8. Empty cells mean not available. Table numbers are those of the paper's Supporting Information.
 
@@ -214,8 +234,7 @@ Files are UTF-8. Empty cells mean not available. Table numbers are those of the 
 - **Dates** are publication, upload or first-seen dates, not storm dates.
 - **Repeated news stories:** only exact duplicates were removed, so a story carried by several outlets appears several times. `news_story` labels
   {len({r['document_id'] for r in out if r['news_story']})} news articles that belong to {len(set(stories) - {""})} such stories, so that each can be counted once (Table S16). One person grouped them from the titles.
-  `scripts/repeated_news_check.py --deposit <this folder>` in the code repository repeats the check; its capacity models also need
-  `database/country_covariates.csv`, built by `build_country_covariates.py`.
+  `scripts/repeated_news_check.py --deposit <this folder>` in the code repository {T_NEWS}
 - **Searches** ran 16 June - 15 July 2026, in English only.
 - **Platform content:** for GDELT, YouTube and TikTok, only the URL and identifier are given, with our derived fields. Titles, descriptions
   and media are not redistributed, and some links may no longer work. Because titles are removed, direction cannot be recomputed for these entries.
@@ -224,8 +243,7 @@ Files are UTF-8. Empty cells mean not available. Table numbers are those of the 
 
 - Dust: CAMRO-Dust (ACROS Group, UMBC), based on NASA MERRA-2; population distribution from GPWv4 (CIESIN).
 - Population totals and income groups: World Bank.
-- Deaths and risk curves: Institute for Health Metrics and Evaluation, Global Burden of Disease 2023 (deaths) and 2019 (curves). Only our own
-  estimates are included, not the IHME files.
+{T_IHME}
 - Additional risk functions: Orellano et al. (2024) and GEMM (Burnett et al., 2018).
 
 ## License

@@ -20,3 +20,6 @@ visualizations/*.svg
 mapping/*.png
 mapping/*.pdf
 .DS_Store
+# data deposit built by build_zenodo_staging.py
+zenodo_staging/
+zenodo_held/

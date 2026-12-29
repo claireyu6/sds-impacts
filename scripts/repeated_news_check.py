@@ -8,9 +8,9 @@ Deduplication of the database was exact-match only, so one story carried by many
   storm_all  as 'storm', for news, reports and social media (each source type separately); an upper bound
 Within a merged document one entry is kept per country and subcategory. Literature is never merged.
   python scripts/repeated_news_check.py [--deposit FOLDER]  -> manuscript/analysis/repeated_news/{summary,stories,story_members}.csv
---deposit reads the public data deposit instead of the working files: stories come from its news_story column, deaths from
-country_dust_deaths.csv, and story_members.csv is not written because the deposit has no news titles. Both ways need
-database/country_covariates.csv for the income groups and capacity models."""
+--deposit reads the public data deposit instead of the working files (stories from its news_story column) and writes
+summary_deposit.csv only. If the deposit has no country_dust_deaths.csv, the comparisons with deaths are left out; otherwise, as with
+the working files, they need database/country_covariates.csv for the income groups and capacity models."""
 import argparse, collections, csv, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -92,13 +92,16 @@ def run(a):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--deposit'); dep = ap.parse_args().deposit
     d = load_deposit(dep) if dep else load(); K = ['main', 'story', 'storm', 'storm_all', 'north_korea_only', 'all_but_north_korea']; os.makedirs(OUT, exist_ok=True)
-    S = pd.read_csv(f'{dep}/country_dust_deaths.csv' if dep else f'{R}/manuscript/analysis/dust_burden/scenarios_by_country.csv', keep_default_na=False, na_values=['']).set_index('iso3')
-    S = S.rename(columns={'deaths_main': 'main', 'deaths_orellano': 'Orellano, TMREL 4.15', 'deaths_gemm': 'GEMM'}); S = S[S['main'] >= 1]
-    cov = {r['iso3']: r for r in csv.DictReader(open(f'{R}/database/country_covariates.csv', encoding='utf-8-sig'))}
-    jobs = [(k, n, S[c].astype(float).to_dict(), docs_for(d, k), cov) for k in K for n, c in (('GBD', 'main'), ('Orellano', 'Orellano, TMREL 4.15'), ('GEMM', 'GEMM'))]
-    with ProcessPoolExecutor(8) as p: H = dict(p.map(run, jobs))
-    s0 = S['main'].drop('PRK').astype(float).to_dict()  # models without North Korea at all
-    for k in ('main', 'story'): print('without North Korea,', k, {a: b for a, b in run((k, 'noPRK', s0, docs_for(d, k), cov))[1].items() if 'IRR' in a or 'ratio' in a})
+    path = f'{dep}/country_dust_deaths.csv' if dep else f'{R}/manuscript/analysis/dust_burden/scenarios_by_country.csv'; H = {}
+    if dep and not os.path.exists(path): print('No country_dust_deaths.csv in the deposit: comparisons with deaths left out')
+    else:
+     S = pd.read_csv(path, keep_default_na=False, na_values=['']).set_index('iso3')
+     S = S.rename(columns={'deaths_main': 'main', 'deaths_orellano': 'Orellano, TMREL 4.15', 'deaths_gemm': 'GEMM'}); S = S[S['main'] >= 1]
+     cov = {r['iso3']: r for r in csv.DictReader(open(f'{R}/database/country_covariates.csv', encoding='utf-8-sig'))}
+     jobs = [(k, n, S[c].astype(float).to_dict(), docs_for(d, k), cov) for k in K for n, c in (('GBD', 'main'), ('Orellano', 'Orellano, TMREL 4.15'), ('GEMM', 'GEMM'))]
+     with ProcessPoolExecutor(8) as p: H = dict(p.map(run, jobs))
+     s0 = S['main'].drop('PRK').astype(float).to_dict()  # models without North Korea at all
+     for k in ('main', 'story'): print('without North Korea,', k, {a: b for a, b in run((k, 'noPRK', s0, docs_for(d, k), cov))[1].items() if 'IRR' in a or 'ratio' in a})
     B = {}
     for k in K:
         u = d[(d[k] == d.main) | ~d.duplicated([k, 'country', 'subcategory'])]  # only merged groups lose entries
@@ -111,9 +114,11 @@ if __name__ == '__main__':
         m = u[u.subcategory == 'Mortality and Injury']; o['Mortality and Injury entries'] = len(m)
         w = u[u.unit_type.isin(G.NATIONAL)].country.value_counts(); o['entries with a country'] = int(w.sum()); o['top countries'] = ' '.join(f'{a} {b};' for a, b in w.head(5).items()); o['top 3 share %'] = round(100 * w.head(3).sum() / w.sum(), 1); o['North Korea entries'] = int(w.get('North Korea', 0))
         y = pd.to_numeric(u.year, errors='coerce'); o['entries 2021'] = int((y == 2021).sum()); o['entries 2020-2025 per year'] = round(y.between(2020, 2025).sum() / 6, 1); o['% literature 2015-2025'] = pct(u[y.between(2015, 2025)].source_type == 'Literature', y.between(2015, 2025).sum())
-        for nme in ('GBD', 'Orellano', 'GEMM'): o.update({f'{nme}: {a}': b for a, b in H[(k, nme)].items()})
+        for nme in ('GBD', 'Orellano', 'GEMM'): o.update({f'{nme}: {a}': b for a, b in H.get((k, nme), {}).items()})
         B[k] = o
-    T = pd.DataFrame(B); T.to_csv(f'{OUT}/summary.csv')  # collect_final_figures.py copies it as TableS16_repeated_news.csv
+    T = pd.DataFrame(B); T.to_csv(f'{OUT}/summary{"_deposit" if dep else ""}.csv')  # collect_final_figures.py copies it as TableS16_repeated_news.csv
     pd.set_option('display.width', 250, 'display.max_rows', 200, 'display.max_colwidth', 90); print(T.to_string())
-    s = d[d.story_name != ''].groupby('story_name').agg(articles=('main', 'nunique'), entries=('main', 'size'), first=('date', 'min')).sort_values('articles', ascending=False); s.to_csv(f'{OUT}/stories.csv'); print(s, len(s), s.articles.sum())
+    s = d[d.story_name != ''].groupby('story_name').agg(articles=('main', 'nunique'), entries=('main', 'size'), first=('date', 'min')).sort_values('articles', ascending=False)
+    if not dep: s.to_csv(f'{OUT}/stories.csv')
+    print(s, len(s), s.articles.sum())
     if not dep: d[d.story_name != ''][['story_name', 'date', 'title', 'subcategory']].sort_values(['story_name', 'date']).to_csv(f'{OUT}/story_members.csv', index=False)
