@@ -83,6 +83,17 @@ for prefix, country, lat, expected, changes, reason in FIXES:
                             field=k, old=r[k], new=v, reason=reason))
             r[k] = v
 
+# entries that are not SDS impacts, removed after review
+REMOVE = [('https://www.youtube.com/watch?v=X12zCqci49M', 1,
+           'Heart attack symptoms at 19,000 ft are about altitude and cycling, not dust (C. Yu, 2026-12-29)')]
+for url, expected, reason in REMOVE:
+    hits = [r for r in rows if r['doi_url'] == url]
+    if len(hits) != expected:
+        raise SystemExit(f'{url}: expected {expected} rows, found {len(hits)}')
+    for r in hits:
+        log.append(dict(title=r['title'], source=r['source'], subcategory=r['subcategory'], field='(entry)', old='kept', new='removed', reason=reason))
+        rows.remove(r)
+
 with open(OUT_CSV, 'w', newline='', encoding='utf-8') as f:
     w = csv.DictWriter(f, fieldnames=fields)
     w.writeheader()

@@ -38,10 +38,10 @@ STEPS = [
      '1,792 entries, 1,420 documents'),
     ('4  Geolocation',
      ['spaCy GPE entities matched to', 'GeoNames gazetteer; confirmed in', 'LLM pass; ISO 3166-1 codes'],
-     '1,249 entries with a country'),
+     '1,248 entries with a country'),
     ('5  Review and validation',
      ['every entry checked by hand;', '155 exact duplicates removed;', 'blind recode of 200 records'],
-     '1,637 entries; category agreement 85.6%'),
+     '1,636 entries; category agreement 85.6%'),
 ]
 
 

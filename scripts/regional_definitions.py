@@ -41,6 +41,12 @@ REGIONS = [
                              'Polynesia', 'South-Eastern Asia']),
 ]
 
+# Europe as an 8th region (2026-12-20, for the Fig. 6 v6 regional panels). Kept out of REGIONS so the seven
+# regional maps (Figs. S1-S7) and everything that loops over REGIONS are unchanged. Russia's points sit at its
+# centroid in Siberia, so EUROPE_FRAME (lon0, lon1, lat0, lat1) bounds the panel to the continent.
+EUROPE = ('Europe', 'europe', ['Northern Europe', 'Southern Europe', 'Western Europe', 'Eastern Europe'])
+EUROPE_FRAME = (-25.0, 45.0, 33.0, 72.0)
+
 TARGET_ASPECT = 1.35  # shared width:height for the plotted map area, across all 7 regions
 DATA_PAD_FRAC = 0.18  # a bit more breathing room than the old 4-region 0.15, per "don't look crowded"
 MAP_WIDTH_IN = 13.0   # fixed map width; height follows from TARGET_ASPECT

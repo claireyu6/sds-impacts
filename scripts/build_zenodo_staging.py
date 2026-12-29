@@ -53,7 +53,7 @@ json.dump({'type': 'FeatureCollection', 'features': feats}, open(os.path.join(OU
 
 cats = sorted({r['category'] for r in out}); subs = sorted({r['subcategory'] for r in out})
 CODEBOOK = [
-    ('record_id', 'integer', 'Row identifier in this release', '1–1637'),
+    ('record_id', 'integer', 'Row identifier in this release', '1–1636'),
     ('document_id', 'integer', 'Source document identifier; records from one paper, report, article or video share it', '1–' + str(len(docs))),
     ('source', 'text', 'Source the record was retrieved from', 'Scopus; ReliefWeb; GDELT; YouTube; TikTok'),
     ('source_type', 'text', 'Source group', 'Literature; Reports; News; Social media'),

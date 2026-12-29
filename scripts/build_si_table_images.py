@@ -12,8 +12,12 @@ The CSVs stay the source of truth; these are renderings of them.
 
   /opt/miniconda3/bin/python3 scripts/build_si_table_images.py
 Outputs: manuscript/SI/images/TableS{5,6,10,12}_17cm.{png,pdf}
+--v6: titles and file names use the draft v8 numbering since 2026-12-28 (first-citation order: S5->S8, S6->S9,
+  S10->S5, S12->S7) -> TableS{8,9,5,7}_..._v8_17cm.{png,pdf}; the default (v5 numbering) outputs are unchanged.
 """
-import csv, os
+import csv, os, re, sys
+V6 = '--v6' in sys.argv
+V6_NUM = {'5': '8', '6': '9', '10': '5', '12': '7'}  # v5 -> v8 Table S numbers (2026-12-28)
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -71,6 +75,8 @@ class Page:
     """Stack of titled sub-tables drawn top-down on one 17 cm page."""
 
     def __init__(self, title):
+        if V6:
+            title = re.sub(r'^Table S(\d+)', lambda m: 'Table S' + V6_NUM.get(m.group(1), m.group(1)), title)
         self.items = [('title', title)]
 
     def table(self, heads, rows, widths, align=None, bold_rows=(), italic_rows=(), sub=None, group_rows=()):
@@ -81,6 +87,8 @@ class Page:
         self.items.append(('note', text))
 
     def render(self, stem):
+        if V6:
+            stem = re.sub(r'^TableS(\d+)', lambda m: 'TableS' + V6_NUM.get(m.group(1), m.group(1)), stem) + '_v8'
         fig = plt.figure(figsize=(W, 20))
         ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.axis('off')
         y = 0.04
@@ -148,7 +156,7 @@ for g, v, n, s in rows:
         groups.append(len(body)); body.append([{'Category': 'By category', 'Source': 'By source', 'Source type': 'By source type'}[g], '', '']); last = g
     body.append([v, fmt_int(n), s])
 pg.table(['', 'Entries', 'Share of database (%)'], body, [3.0, 1.0, 1.6], group_rows=groups)
-pg.note('n = 1,637 entries (one per source document × subcategory × location). Literature = Scopus; Reports = ReliefWeb; '
+pg.note('n = 1,636 entries (one per source document × subcategory × location). Literature = Scopus; Reports = ReliefWeb; '
         'News = GDELT; Social media = YouTube + TikTok.')
 pg.render('TableS5_entries_by_category_source')
 
@@ -201,6 +209,6 @@ for path, first, sub in (('no_country_by_source.csv', 'Source', 'a. By source'),
     rows = read(os.path.join(AN, path))[1:]
     pg.table([first, 'Entries', 'With country', 'Without country', 'Without country (%)'],
              [[r[0], fmt_int(r[1]), fmt_int(r[2]), fmt_int(r[3]), r[4]] for r in rows], [2.4, 0.9, 1.0, 1.1, 1.3], sub=sub)
-pg.note('A country (or territory) is assigned to 1,249 of 1,637 entries; region-level entries count as without country. '
+pg.note('A country (or territory) is assigned to 1,248 of 1,636 entries; region-level entries count as without country. '
         'By source χ² = 84.1, df = 4, p < 0.001; by category χ² = 73.3, df = 6, p < 0.001.')
 pg.render('TableS12_entries_without_country')

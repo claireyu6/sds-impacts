@@ -90,11 +90,11 @@ STEPS = [
     ('2  Keyword screening', 'metadata only (title, abstract, description); SDS, impact and negative keywords; GDELT classifier',
      'then manual eligibility review'),
     ('3  LLM classification', 'full taxonomy: 7 categories, 30 subcategories, impact anchors; multi-label, multi-location',
-     '1,792 entries, 1,420 documents'),
+     '1,791 entries, 1,419 documents'),
     ('4  Geolocation', 'spaCy place names matched to the GeoNames gazetteer; checked in the LLM pass; ISO 3166-1 codes',
-     '1,249 entries with a country'),
+     '1,248 entries with a country'),
     ('5  Review and validation', 'every entry checked by hand; 155 exact duplicates removed; blind recode of 200 records',
-     '1,637 entries; category agreement 85.6%'),
+     '1,636 entries; category agreement 85.6%'),
 ]
 
 STAGES = ['Identification', 'Duplicates and scope', 'Screening: metadata', 'Screening: automated relevance',
@@ -128,7 +128,7 @@ FLOW = {
         2: ('12,580 unique titles', '−204: duplicate titles'),
         3: ('553 videos', '−12,027: title keyword score < 2, or no causal link'),
         4: ('539 videos checked', '−14: not checked'),
-        5: ('129 videos\n151 entries', '−410: no dust-related impact, or not about SDS'),
+        5: ('128 videos\n150 entries', '−411: no dust-related impact, or not about SDS'),
     },
     'TikTok': {
         0: ('TikTok\n3 pulls\n185 results', None),
@@ -246,7 +246,7 @@ def main():
     rows_bot = y - 0.12
     # merged column: one tall box receiving every row
     box(ax, xm, rows_top, mw, rows_bot - rows_top)
-    mtxt = ['Merged', '1,792', 'entries']
+    mtxt = ['Merged', '1,791', 'entries']
     for j, ln in enumerate(mtxt):
         ax.text(xm + mw / 2, (rows_top + rows_bot) / 2 - 1.5 * lh(FS) + j * lh(FS), ln, ha='center', va='top', fontsize=FS,
                 fontweight='bold' if j == 1 else 'normal')
@@ -254,8 +254,8 @@ def main():
     fy = rows_bot + 0.52
     fw = 2.1
     fx = xm + mw - fw
-    flines = ['Final database: 1,637 entries', '1,405 source documents', '78 countries and territories + 5 regions',
-              'Scopus 1,167 · GDELT 211 · YouTube 151 · ReliefWeb 65 · TikTok 43']
+    flines = ['Final database: 1,636 entries', '1,404 source documents', '78 countries and territories + 5 regions',
+              'Scopus 1,167 · GDELT 211 · YouTube 150 · ReliefWeb 65 · TikTok 43']
     flines = [l for f in flines for l in wrap(f, fw - 2 * PAD, FS)]
     fh = len(flines) * lh(FS) + 2 * PAD
     box(ax, fx, fy, fw, fh, fill=FINAL_FILL, edge=FINAL_LINE)

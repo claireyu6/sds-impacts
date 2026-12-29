@@ -5,6 +5,7 @@ Date ranges: publication year for Scopus; exact dates from database/event_dates_
 for the others (TikTok entries carry no year in the database itself).
 
 Outputs: manuscript/tables/Table1_sources.{csv,png,pdf}
+--print17 -> Table1_sources_17cm_v2.{png,pdf} (2026-12-19, Claire: note says classification used NLP as well as the LLM; v1 Table1_sources_17cm kept)
 """
 import csv, os
 import matplotlib
@@ -46,7 +47,7 @@ ROWS = [
     {'Source': 'YouTube', 'Type': 'Social media', 'Access': 'yt-dlp search (top 10 per query), 9 batches',
      'Search design': '2 SDS terms × 16 places × 119 specific-impact keywords',
      'Language': 'English', 'Identified': '29,975 results (12,784 unique videos)', 'Screened': '553 videos',
-     'Included': '129 videos; 151 entries', 'Final': '151'},
+     'Included': '128 videos; 150 entries', 'Final': '150'},
     {'Source': 'TikTok', 'Type': 'Social media', 'Access': 'Scraping endpoint (per-country market), 2 pulls; Apify actor, 1 pull',
      'Search design': 'dust storm, sand storm (+ blowing dust, haboob in the Apify pull)',
      'Language': 'English queries; non-English captions machine-translated', 'Identified': '185 results (133 unique videos)',
@@ -58,7 +59,7 @@ COLS = ['Source', 'Type', 'Access', 'Search design', 'Dates of records', 'Langua
 
 with open(os.path.join(OUT, 'Table1_sources.csv'), 'w', newline='', encoding='utf-8') as f:
     w = csv.DictWriter(f, fieldnames=COLS); w.writeheader(); w.writerows(ROWS)
-    w.writerow({c: '' for c in COLS} | {'Source': 'Total', 'Included': '1,792 entries', 'Final': '1,637 (−155 exact duplicates)'})
+    w.writerow({c: '' for c in COLS} | {'Source': 'Total', 'Included': '1,791 entries', 'Final': '1,636 (−155 exact duplicates)'})
 
 import sys
 if '--print17' in sys.argv:
@@ -102,9 +103,12 @@ if '--print17' in sys.argv:
     heads = [wrapw(h, w - 2 * P, FH, True) for (h, _), w in zip(COLS17, widths)]
     head_h = max(len(h) for h in heads) * LH(FH) + 2 * P + 0.02
     row_h = [max(len(c) for c in row) * LH(FS) + 2 * P + 0.03 for row in cells]
-    note = ('Identified = returned by the search; Screened = after automated screening; Included = after manual review and the LLM '
-            'classification pass (entries = document × subcategory × location); Final = after removing 155 exact duplicate entries. '
-            'Searches ran 16 Jun – 15 Jul 2026. Counts match Fig. 2. Full Scopus query strings: Table S2.')
+    note = ('Identified = returned by the search; Screened = after automated screening; Included = after manual review and '
+            'classification into the impact taxonomy, which combined natural language processing (spaCy place-name extraction, keyword '
+            'matching against the taxonomy keyword tables and, for GDELT, a sentence-embedding relevance classifier) with a large language '
+            'model (LLM) pass that assigned the final category, subcategory and location (entries = document × subcategory × location); '
+            'Final = after removing 155 exact duplicate entries. Searches ran 16 Jun – 15 Jul 2026. Counts match Fig. 1. '
+            'Full Scopus query strings: Table S2.')
     nl = wrapw(note, W - 2 * P, FN)
     tot_h = LH(FS) + 2 * P + 0.03
     H = head_h + sum(row_h) + tot_h + 0.06 + len(nl) * LH(FN) + 0.06
@@ -122,16 +126,16 @@ if '--print17' in sys.argv:
         y += h
         ax.plot([0, W], [y, y], color='#BBBBBB', lw=0.4)
     ax.text(xs[0] + P, y + P + 0.015, 'Total', fontsize=FS, fontweight='bold', va='top')
-    ax.text(xs[7] + P, y + P + 0.015, '1,792 entries', fontsize=FS, va='top')
-    ax.text(xs[8] + P, y + P + 0.015, '1,637', fontsize=FS, fontweight='bold', va='top')
+    ax.text(xs[7] + P, y + P + 0.015, '1,791 entries', fontsize=FS, va='top')
+    ax.text(xs[8] + P, y + P + 0.015, '1,636', fontsize=FS, fontweight='bold', va='top')
     y += tot_h
     ax.plot([0, W], [y, y], color='black', lw=0.8)
     y += 0.06
     for l in nl:
         ax.text(P, y, l, fontsize=FN, color='#444444', va='top'); y += LH(FN)
     for ext, kw in (('png', {'dpi': 300}), ('pdf', {})):
-        fig.savefig(os.path.join(OUT, f'Table1_sources_17cm.{ext}'), facecolor='white', **kw)
-    print(f'Saved manuscript/tables/Table1_sources_17cm.{{png,pdf}}: {W * 2.54:.1f} x {H * 2.54:.1f} cm, body {FS} pt')
+        fig.savefig(os.path.join(OUT, f'Table1_sources_17cm_v2.{ext}'), facecolor='white', **kw)
+    print(f'Saved manuscript/tables/Table1_sources_17cm_v2.{{png,pdf}}: {W * 2.54:.1f} x {H * 2.54:.1f} cm, body {FS} pt')
     raise SystemExit
 
 # landscape page, 24 cm wide
@@ -155,8 +159,8 @@ for cells, h in zip(lines, row_h):
     y += h
     ax.plot([0, W], [y, y], color='#BBBBBB', lw=0.4)
 ax.text(xs[0] + 0.04, y + 0.06, 'Total', fontsize=7, fontweight='bold', va='top')
-ax.text(xs[8] + 0.04, y + 0.06, '1,792 entries', fontsize=7, va='top')
-ax.text(xs[9] + 0.04, y + 0.06, '1,637', fontsize=7, fontweight='bold', va='top')
+ax.text(xs[8] + 0.04, y + 0.06, '1,791 entries', fontsize=7, va='top')
+ax.text(xs[9] + 0.04, y + 0.06, '1,636', fontsize=7, fontweight='bold', va='top')
 y += 0.25
 ax.plot([0, W], [y, y], color='black', lw=0.8)
 ax.text(0.04, y + 0.08, '\n'.join(textwrap.wrap(
