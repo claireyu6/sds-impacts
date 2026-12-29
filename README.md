@@ -51,7 +51,7 @@ Final category, subcategory and location labels were assigned by a large languag
 | Descriptive counts, covariates, dates | `analyze_database_summary.py`, `analyze_section3.py`, `build_country_covariates.py`, `build_event_dates.py`, `regional_definitions.py` |
 | Dust exposure (CAMRO-Dust, MERRA-2) | `reduce_camro_dust.py`, `build_camro_exposure.py`, `country_exposure_camro.py` |
 | Dust-attributable deaths (GBD 2019 main; Orellano et al. 2024 and GEMM as alternatives) | `dust_burden_gbd.py` |
-| Documentation gap | `gap_statistics.py` (once per denominator, see below), `exposure_gap_checks.py`, `orellano_gap_check.py`, `cause_specific_gap.py` |
+| Documentation gap | `gap_statistics.py` (once per denominator, see below), `exposure_gap_checks.py`, `orellano_gap_check.py`, `cause_specific_gap.py`, `repeated_news_check.py` |
 | Season and storm timing | `dust_season_test.py`, `event_matching_camro.py`, `literature_only_trend.py` |
 
 The taxonomy of record is `TAXONOMY` in `build_impact_table.py`; the direction of effect of each specific impact is in `build_table3_direction_classification.py`. `compute_country_exposure.py`, `health_burden.py` and `event_matching.py` are earlier versions of the exposure, burden and timing steps and are not used for the paper's results.
@@ -86,6 +86,7 @@ and again with `--exposure-col dustdeaths_orellano`, and with `--exposure manusc
 | Images of Tables S5, S7, S8, S9 | `build_si_table_images.py --v6` |
 | Table S13 | `build_impact_table.py`, then `build_impact_table_xlsx.py` |
 | Table S14c | `cause_specific_gap.py` |
+| Table S16 | `repeated_news_check.py` (needs the news titles, which the data deposit leaves out) |
 | All | `collect_final_figures.py` copies the final set; `build_zenodo_staging.py` builds the data deposit |
 
 Some script and output names keep earlier figure and table numbers.
